@@ -331,6 +331,12 @@ Z](docs/ROADMAP.md#next-offline-build) as the floor and Pad move.
 In a combined native test keep the [disjoint control](formats/h166.md#native-gate)
 and check the [moving floor](formats/h168.md#native-gate) separately.
 
+**[H-250](formats/h250.md).** Use the pick’s result wire to identify
+the edge when the support names admit several pairs. The two
+exceptions in 92 placed cross-feature picks rule out a blanket
+direction assumption. Check end-sensitive consumers before writing
+a new order.
+
 **[H-245](formats/h245.md).** The reference index reaches 68 stored
 groups. Four shared faces in one design pass paired volume changes
 in memory. Eight other targets reach construction inputs and 18

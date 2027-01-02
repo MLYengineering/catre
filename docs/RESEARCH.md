@@ -375,6 +375,8 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 [H-245](../formats/h245.md) · Trace 50 spline occurrences to 68 distinct result groups. Eight reach fillet inputs. Four faces in one part pass a shared edit on two volumes each, with signed volume checks and exact replay in memory.
 
+[H-250](../formats/h250.md) · Follow the picked edge’s own result wire to resolve 15 ambiguous wall pairs. The left face runs against 90 of 92 placed edges. Maker age and sketch directions alone do not predict the order.
+
 ## Surface references
 
 [H-108](../formats/h108.md) · Candidate. All 74 public R21 parts with a Pocket hold `Brp` surface references, which left fifteen population statements against the generated plate. Attributed to the feature that precedes them in row order, the references follow edge fillets and sketches. 302 of 372 native pockets and 494 of 1,446 native sketches have none behind them, and 1,000 of 1,021 edge fillets have. The statements describe parts with fillets or with sketches on faces. They ask nothing of a plate whose sketches lie on a plane. The attribution rests on row order. No CATIA session ran.

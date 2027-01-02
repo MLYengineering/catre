@@ -1,0 +1,202 @@
+{
+  "alignment": {
+    "parallel": 73,
+    "transverse": 19
+  },
+  "control": {
+    "-1": 80,
+    "1": 470
+  },
+  "different": {
+    "R19": 37,
+    "R20": 20,
+    "R21": 75,
+    "against_edge": 111,
+    "placed": 92,
+    "placed_against": 90,
+    "placed_wrapped": 23,
+    "placed_wrapped_against": 23,
+    "resolved_by_wire": 15,
+    "rows": 132,
+    "scope_agrees": 114,
+    "wire_matches": 114,
+    "with_edge": 3
+  },
+  "different_excluded": {
+    "absent_group": 7,
+    "geometry": 10,
+    "missing_face": 4,
+    "no_scope": 5,
+    "nonlinear": 12,
+    "wire_size": 2
+  },
+  "documents": {
+    "different": 22,
+    "different_placed": 17,
+    "same": 64,
+    "same_placed": 63
+  },
+  "files": {
+    "outside": 32,
+    "selected": 917
+  },
+  "history": {
+    "resolved": 55,
+    "unresolved": 37
+  },
+  "hypothesis": "H-250",
+  "newer_oriented_cross": {
+    "negative": 4,
+    "positive": 7,
+    "unresolved": 4,
+    "zero": 3
+  },
+  "newer_oriented_direction": {
+    "negative": 4,
+    "positive": 7,
+    "unresolved": 4,
+    "zero": 3
+  },
+  "newer_stored_cross": {
+    "negative": 7,
+    "positive": 7,
+    "unresolved": 1,
+    "zero": 3
+  },
+  "newer_stored_direction": {
+    "negative": 9,
+    "positive": 5,
+    "unresolved": 1,
+    "zero": 3
+  },
+  "newer_tangent": {
+    "against": 9,
+    "along": 6,
+    "perpendicular": 3
+  },
+  "older_oriented_cross": {
+    "negative": 5,
+    "positive": 6,
+    "unresolved": 5,
+    "zero": 2
+  },
+  "older_oriented_direction": {
+    "negative": 7,
+    "positive": 4,
+    "unresolved": 5,
+    "zero": 2
+  },
+  "older_stored_cross": {
+    "negative": 10,
+    "positive": 4,
+    "zero": 4
+  },
+  "older_stored_direction": {
+    "negative": 3,
+    "positive": 11,
+    "zero": 4
+  },
+  "older_tangent": {
+    "against": 3,
+    "along": 11,
+    "perpendicular": 4
+  },
+  "pocket_corrected": {
+    "both": 26,
+    "neither": 6,
+    "newer": 1,
+    "older": 4
+  },
+  "pull": {
+    "both": 21,
+    "newer": 7,
+    "older": 9
+  },
+  "same": {
+    "R19": 79,
+    "R20": 8,
+    "R21": 485,
+    "against_edge": 544,
+    "placed": 550,
+    "placed_against": 544,
+    "placed_wrapped": 393,
+    "placed_wrapped_against": 391,
+    "resolved_by_wire": 4,
+    "rows": 572,
+    "scope_agrees": 550,
+    "wire_matches": 550,
+    "with_edge": 6
+  },
+  "same_excluded": {
+    "absent_group": 5,
+    "missing_face": 11,
+    "no_scope": 4,
+    "wire_size": 2
+  },
+  "selections": [
+    "0b80a45ac29e2c5e93deda7824486f199bab1147eb0679a7cec0b9f7f037108b",
+    "c0a2057b6e9977a9aa156c7aea6bd5a9947e9e395435e8da295ca184108ae853"
+  ],
+  "sketch": {
+    "both": 28,
+    "neither": 7,
+    "older": 2
+  },
+  "wrapped_alignment": {
+    "parallel": 20,
+    "transverse": 3
+  },
+  "wrapped_history": {
+    "resolved": 23
+  },
+  "wrapped_newer_oriented_cross": {
+    "negative": 1,
+    "positive": 1,
+    "zero": 1
+  },
+  "wrapped_newer_oriented_direction": {
+    "negative": 2,
+    "zero": 1
+  },
+  "wrapped_newer_stored_cross": {
+    "negative": 1,
+    "positive": 1,
+    "zero": 1
+  },
+  "wrapped_newer_stored_direction": {
+    "negative": 2,
+    "zero": 1
+  },
+  "wrapped_newer_tangent": {
+    "against": 2,
+    "perpendicular": 1
+  },
+  "wrapped_older_oriented_cross": {
+    "negative": 3
+  },
+  "wrapped_older_oriented_direction": {
+    "negative": 1,
+    "positive": 2
+  },
+  "wrapped_older_stored_cross": {
+    "negative": 2,
+    "positive": 1
+  },
+  "wrapped_older_stored_direction": {
+    "positive": 3
+  },
+  "wrapped_older_tangent": {
+    "along": 3
+  },
+  "wrapped_pocket_corrected": {
+    "both": 18,
+    "older": 2
+  },
+  "wrapped_pull": {
+    "both": 20
+  },
+  "wrapped_sketch": {
+    "both": 19,
+    "older": 1
+  }
+}
