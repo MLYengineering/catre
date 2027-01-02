@@ -21,7 +21,7 @@ One new thing at a time. Each part is opened alone and closed before the next.
 | | Part | New in it | If it fails |
 |---|---|---|---|
 | 1 | A0 | nothing, plain L1, taken before | stop, the setting is another one |
-| 2 | A1, A2 | the stored body, planes, then a bore | go on with step 4. R1 and R2 will fail too |
+| 2 | A1, A2 | the stored body, planes, then a bore | A1: go on with step 4. A2 alone: leave out R2 and I2, whose round walls are written the same way |
 | 3 | R1, R2 | the whole file. Solid in native order, then in ours | if R1 holds and R2 not, it is the order of records |
 | 3a | I1, I2 | one solid without a feature, planes, then cylinders and tori. Measure and save only | as R1 and R2. I2 alone: the round surfaces |
 | 4 | B1, B2, B3 | a tree never built, in three forms of one file | if all three fail, skip steps 5 to 7 |
@@ -70,7 +70,7 @@ stands further back. 15 public designs of 9 producers do that too ([H-196](../fo
 
 ## Not in it yet
 
-* The macro and its run against the stand-in.
+* The [macro](MACRO-3.md) is written. It ran against the stand-in only, never in CATIA.
 * K7. Its catalogue lacks two places, which may be what E29 warned about.
 * A plate kept as the older result of its first Pad. `studio.write` settles
   its parts itself now, so this form has to be made before that step.

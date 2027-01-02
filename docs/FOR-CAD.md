@@ -140,6 +140,8 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 |---|---|---|---|---|---|
 | Rev | 1 drills against the normal of its sketch, -1 along it. With a RefPlane it may lie: then the section sketch decides, it runs from the mouth into the material, first axis ahead | write Rev and the section so that they agree | **checked** | 73 and 4 | [H-199](../formats/h199.md) |
 | rows of a Hole | – | StartLimit.OffsetFromSurface always, BottomType 2 where it ends at something, ThdBottomType a number, no second HoleLimit | **counted** | not counted apart | [H-194](../formats/h194.md) |
+| Type 1, HoleTaperedType, type record 18 | Diameter is at the bottom. Angle is the whole angle of the cone, 40 where the wall leans 20 from the axis. The hole widens to its mouth | Angle is the one size of the type and a parameter of the Hole | **lead** | 1 | [H-194](../formats/h194.md) |
+| Type 4, HoleCounterDrilledType, type record 1b | the type lists Diameter, Depth, Angle | all three are parameters of the Hole behind its Diameter and Depth, in the order Angle, Depth, Diameter | **lead** | 1 | [H-194](../formats/h194.md) |
 
 ### shaft, groove
 
