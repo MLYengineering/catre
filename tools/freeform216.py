@@ -419,7 +419,7 @@ def patch(tag, d, via):
         need(len(d) >= at+8*nu*nv, 'packed weights')
         weight = [list(unpack_from(f'<{nv}d', d, at+8*nv*i)) for i in range(nu)]
         at += 8*nu*nv
-    need(len(d)-at in (152, 154) or mode and not wide and len(d)-at == 141, 'patch size')                # limits and their knots, not read here
+    need(len(d)-at in (152, 154) or not wide and len(d)-at == 141, 'patch size')                # limits and their knots, not read here
     need(all(0 < w < 1e6 for r in weight for w in r), 'patch weights')
     need(all(isfinite(x) for r in grid for p_ in r for x in p_), 'patch poles')
     poles = tuple(tuple((*(w*x for x in xyz), w) for xyz, w in zip(a, b)) for a, b in zip(grid, weight))
@@ -531,7 +531,8 @@ def short(tag, support, d):
         arc, (last,) = d[1] >> 2 if at == 2 else 1, unpack_from('<d', d, at)
         degree, knots, flat, at, wide, lead = axis(d, at+8)
         n, first, begin = len(flat)-degree-1, 0., 1
-        need(not wide and n > degree and len(d) == at+16*n, 'spline form')
+        # One more byte, 4n+1, behind the poles of one spline that carries an extrusion. What it says is not known.
+        need(not wide and n > degree and (len(d) == at+16*n or len(d) == at+16*n+1 and d[0] == 0x3a and d[-1] & 3 == 1), 'spline form')
     else:
         need(d[0] == 1 and d[2:4] == b'\1\1' and d[5] == 1 and d[1] & 3 == d[4] & 3 == 1 and d[1] > 1 and d[4] > 5, 'spline form')
         degree, k, lead = d[1] >> 2, d[4] >> 2, 0
@@ -592,6 +593,38 @@ def curve(record, support, d):
 
 # Swept carriers ------------------------------------------------------------------------------
 
+RAIL = 0x16
+
+
+@dataclass(frozen=True)
+class Rail(Spline):
+    """Class 16, a polynomial spline in space that an extrusion takes as its profile. Seen in R30."""
+    kind: int = RAIL
+
+    def _sum(self, t, which):
+        i, *rows = Patch.basis(self.flat, self.degree, t)
+        return tuple(sum(x*self.poles[i+k][c] for k, x in enumerate(rows[which])) for c in (0, 1, 2))
+
+
+class Space:
+    """Stands for the surface of a profile that lies in space and on no surface."""
+    kind, breaks = api.PLANE, ((), ())
+
+
+def rail(record):
+    """The axis of a patch, its poles, then the range it is used in, 1 and 0."""
+    d = record.data
+    degree, knots, flat, at, wide, lead = axis(d, 0)
+    n = len(flat)-degree-1
+    need(not wide and d[at:at+1] == b'\1' and n > degree and len(d) == at+1+24*n+36, 'form of a curve in space')
+    poles = tuple(unpack_from('<3d', d, at+1+24*i) for i in range(n))
+    at += 1+24*n
+    first, last = d[at] >> 2, d[at+1] >> 2
+    lo, hi, one, zero = unpack_from('<4d', d, at+2)
+    need(one == 1 and zero == 0 and 1 <= first <= last < len(knots) and all(isfinite(x) for p in poles for x in p), 'form of a curve in space')
+    return Rail(record.tag, 0, (knots[lead+first-1]+lo, knots[lead+last-1]+hi), knots, lead, degree, flat, poles)
+
+
 @dataclass(frozen=True)
 class Swept(Derived):
     """A profile along u, moved along a direction (2C) or turned about an axis (2D) along v.
@@ -627,6 +660,8 @@ class Swept(Derived):
 
     def line(self, t):
         a, b = self.profile.at(t), self.profile.slope(t)
+        if self.profile.kind == RAIL:
+            return a, b
         x, y = self.plane.partials(*a)
         return self.plane.at(*a), tuple(b[0]*x[i]+b[1]*y[i] for i in range(3))
 
@@ -653,8 +688,11 @@ def swept(book, record, via):
     if inner.kind in api.WRAPPER:
         names, _ = api.refs(inner)
         name = names[0]
-    profile = api.pcurve(book, name)
-    plane = api.surface(book, profile.support)
+    if inner.kind == RAIL and record.kind == 0x2c:
+        profile, plane = rail(inner), Space()
+    else:
+        profile = api.pcurve(book, name)
+        plane = api.surface(book, profile.support)
     if record.kind == 0x2c:
         need(len(d) in (74, 80), 'extrusion form')
         *way, v0, v1, one, zero, u0, u1 = unpack_from('<9d', d)
