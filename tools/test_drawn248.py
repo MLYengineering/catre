@@ -139,16 +139,15 @@ class Axes(unittest.TestCase):
         """Both corners are stated on other curves. Where they lie says the curve in space of the edge, whose number is that of the line."""
         from tools import brep206, place198, trace224
         line, kinds = place198.Line((0., 0., 500000.), (0., 0., 1.)), {5: 0x24, 6: 0x18}
-        ask = trace224.Traces.__new__(trace224.Traces)
-        ask.book = SimpleNamespace(get=lambda t: SimpleNamespace(kind=kinds[t]))
+        ask, where = SimpleNamespace(book=SimpleNamespace(get=lambda t: SimpleNamespace(kind=kinds[t]))), trace224.Traces._along
         for first, want in (((-500000., 1), [(0, 0, 0), (0, 0, 1e6)]), ((-500000., 2), None), ((500000., 1), None)):
             stations = {5: first, 6: (0., 1)}, {5: (500000., 1), 6: (1e6, 1)}
             with self.subTest(first=first), mock.patch.object(brep206, 'edge', lambda book, e: SimpleNamespace(stations=stations)):
                 if want:
-                    self.assertEqual(ask._along(9, line), want)
+                    self.assertEqual(where(ask, 9, line), want)
                 else:
                     with self.assertRaises(place198.Refused):
-                        ask._along(9, line)
+                        where(ask, 9, line)
 
 
 @unittest.skipUnless(find_spec('scipy'), 'the writer needs SciPy for its plate')
