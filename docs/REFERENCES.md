@@ -446,6 +446,11 @@ and [repository commits and notice locations](../state/h221.json).
 Repository notices describe the sources. They do not establish the
 licence of every contributed file. No model or derivative is included.
 
+[H-251 at 309a792](https://github.com/MLYengineering/catre/blob/309a7928d99ad121c28e8e0973a03726722a44f1/formats/h251.md)
+uses [Astra’s synthetic shaft and independent volume prediction](https://github.com/MLYengineering/catre/issues/18#issuecomment-8302648700).
+The two controls share a profile. [PR #200](https://github.com/MLYengineering/catre/pull/200)
+tests the feature references after two edits and the geometry of separate stored solids offline.
+
 [H-238](../formats/h238.md) uses A27 and A18 from
 [M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43)
 under the same repository notice. [H-242](../formats/h242.md) uses A19
