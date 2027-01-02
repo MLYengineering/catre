@@ -978,13 +978,16 @@ def _dressed(rows, kind, ribbons, called, name, size, place=None, user=None):
                 new = dict(kind='chamfer', length=one)
                 if mode and abs(angle-45) > 1e-9 or abs(two-one) > 1e-9:
                     new.update(dict(angle=angle) if mode else dict(length2=two), either=[{}, dict(flip=True)])
+                elif not mode:
+                    new['length2'] = two            # two equal lengths are 45 degrees only between faces that stand square
             out.append(dict(new, name=called if not out else f'{called}_{len(out)+1}', edges=[], places=[]))
         out[-1]['edges'] += edges
         out[-1]['places'] += places
     for op in out:
         if 'either' in op and all(at and 'first' in at for at in op['places']):
             op['check'] = op.pop('either')          # the rule says it, and the stored solid is asked all the same
-        elif 'either' not in op:
+        elif 'either' not in op and not (op['kind'] == 'chamfer' and op['places'] and all(at and 'first' in at for at in op['places'])):
+            # An even one keeps its side as well: 45 degrees are not the same on both faces where these do not meet at a right angle.
             op['places'] = [{k: v for k, v in (at or {}).items() if k != 'first'} or None for at in op['places']]
     out = [dict(op, name=called if n == 0 else f'{called}_{n+1}') for n, op in enumerate(op for op in out if op['edges'])]
     demand(out, 'it names no edge')

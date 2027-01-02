@@ -55,6 +55,20 @@ class Designs(unittest.TestCase):
                 read.append(back)
             self.assertEqual(studio.agrees(read[0], read[1]), ['R: anew'])
 
+    def test_an_even_chamfer_says_its_side_where_it_is_told(self):
+        # 45 degrees at the end of a length, or two equal lengths: between faces that stand square both are one, here they are not.
+        from tools import native212
+        from tools.test_native212 import side
+        wedge, edge = designs225.pad('A', dict(points=[[0, 0], [40, 0], [10, 30]], edges=[['line']]*3), 20), [side('A', [0, 0], [40, 0]), side('A', [10, 30], [0, 0])]
+        for more, mode, face in (({}, 1, 0), (dict(first=[0]), 1, 0), (dict(first=[1]), 1, 1), (dict(length2=3, first=[1]), 0, 1)):
+            plan = dict(schema=studio.SCHEMA, name='T', operations=[wedge, dict(kind='chamfer', name='C', length=3, edges=[edge], **more)])
+            raw = studio.write(plan, 'specification')[0]
+            rows = native212.Rows(raw)
+            ribbon = next(s for s, o in rows.rows.items() if o['kind'] == 'ChamferRibbon')
+            self.assertEqual([rows.field(ribbon, k)['value'] for k in ('Mode', 'ReferenceFace')], [mode, face])
+            back, notes = studio.read(raw)
+            self.assertEqual((notes, back['operations'][1]['first'], back['operations'][1].get('length2')), ([], more.get('first', [0]), more.get('length2')))
+
     def test_the_sketch_is_fixed_and_says_nothing_twice(self):
         raw = studio.write(designs225.plan('D2_held'), 'specification')[0]
         part = constraints191.Part(constraints191.specification(raw))

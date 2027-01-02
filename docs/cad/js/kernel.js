@@ -731,14 +731,18 @@ export class Kernel {
         // A part that was read can say on which face of each edge the first length lies.
         const lead = new Map(); for (const r of f.edges) if (r.first) for (const k of this.pickedEdges(b, [r])) { const i = t.sides[k].find(i => r.first.some(n => b.names[i] === n || b.also?.[i]?.includes(n))); if (i !== undefined) lead.set(k, i); }
         const on = k => lead.get(k) ?? (t.sides[k].includes(rim) ? rim : t.sides[k][0]), faced = this.pairs(b, picked);
-        const op = this.fitted(b, picked, Math.max(one, two), less => {
-          const op = new this.oc.BRepFilletAPI_MakeChamfer(b.shape);
-          for (const k of picked) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, t.edges[k], t.faces[on(k)]);
+        // The first length lies on that face and the angle stands at its end. Where the two faces do not meet at a right angle that is not
+        // the same on both, and the second length is another one than the tangent says (Corpus, 2 January 2027: 10,335.0700 as stored).
+        const angle = f.mode === 'lengths' ? null : V(f.angle ?? 45, 'angle') * Math.PI / 180, square = k => { const [p, q] = t.sides[k].map(i => this.outward(t, i, k)); return !p || !q || Math.abs(dot(p, q)) < 1e-7; };
+        const cutter = (u, all, less) => {
+          const op = new this.oc.BRepFilletAPI_MakeChamfer(u.shape), { edges, faces, sides } = this.topology(u);
+          for (const [k, e, i] of all) if (angle === null || square(k)) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, edges[e], faces[i]); else op.AddDA(one - less, angle, edges[e], faces[f.flip ? sides[e].find(x => x !== i) ?? i : i]);
           return op;
-        }, 'the chamfer does not fit on these edges');
-        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], laid: f.flip ? [two, one] : [one, two], pairs: faced, firsts: picked.map((k, i) => faced[i]?.[0] === b.names[on(k)] ? 0 : 1), wholes: this.wholes(b, f.edges) });
-        state.worn = { ...state.worn, [f.id]: { kind: 'chamfer', edges: picked.map(k => t.edgeInfo[k]), size: one, two } };
-        state.body = this.dressed(op, b, picked, f.id);
+        };
+        const fit = (u, all) => this.fitted(u, all.map(([, e]) => e), Math.max(one, two), less => cutter(u, all, less), 'the chamfer does not fit on these edges'), op = fit(b, picked.map(k => [k, k, on(k)])), skew = !picked.every(square);
+        note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], laid: f.flip ? [two, one] : [one, two], pairs: faced, firsts: picked.map((k, i) => faced[i]?.[0] === b.names[on(k)] ? 0 : 1), ...(skew ? { skew } : {}), wholes: this.wholes(b, f.edges) });
+        state.worn = { ...state.worn, [f.id]: { kind: 'chamfer', edges: picked.map(k => t.edgeInfo[k]), size: one, two: skew && angle !== null ? NaN : two } };
+        state.body = this.pointed(b, picked, this.dressed(op, b, picked, f.id), (u, k, e) => { const q = this.topology(u), i = q.sides[e].find(i => u.names[i] === b.names[on(k)]); if (i === undefined) throw new Error('a face is gone'); return this.dressed(fit(u, [[k, e, i]]), u, [e], f.id); });
         return;
       }
       case 'shell': {
@@ -934,6 +938,21 @@ export class Kernel {
     for (const less of [0, 1e-6, 2e-5]) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most && (!this.sound(body) || this.sound({ shape: op.Shape() }))) return op; } catch { /* a little smaller */ }
     throw new Error(why);
   }
+  // The normal of a face at the middle of an edge beside it, or null where there is none.
+  outward(t, i, k) { const c = new this.oc.BRepAdaptor_Curve2d(t.edges[k], t.faces[i]), q = c.Value((c.FirstParameter() + c.LastParameter()) / 2), n = new this.oc.gp_Vec(); new this.oc.BRepGProp_Face(t.faces[i], false).Normal(q.X(), q.Y(), new this.oc.gp_Pnt(), n); return n.Magnitude() > 1e-9 ? unit(this.xyz(n)) : null; }
+  // Where three chamfers meet, CATIA's run on into a point. All at once the modeller puts a small flat face there, which takes more. One edge after
+  // the other gives the point (Corpus, 2 January 2027). `one` cuts a single edge: the body, the edge as it was, and where it is now.
+  pointed(body, picked, made, one) {
+    const t = this.topology(body), ends = new Map(); for (const k of picked) for (const p of [t.edgeInfo[k].p1, t.edgeInfo[k].p2]) { const c = p.map(x => Math.round(x * 1e4)).join(); ends.set(c, (ends.get(c) || 0) + 1); } if (![...ends.values()].some(n => n > 2)) return made;
+    try {
+      let now = body;
+      for (const k of picked) {
+        const e = t.edgeInfo[k], mine = this.edgeNames(body, k).join('|'), q = this.topology(now), on = x => e.kind === 'line' ? x.kind === 'line' && Math.hypot(...cross(sub(x.at, e.p1), e.d)) < 1e-4 : x.kind === e.kind && e.kind === 'circle' && dist(x.c, e.c) < 1e-4 && Math.abs(x.r - e.r) < 1e-4;
+        const found = q.edges.map((_, i) => i).filter(i => this.edgeNames(now, i).join('|') === mine && on(q.edgeInfo[i])); if (found.length !== 1) return made; now = one(now, k, found[0]);
+      }
+      return this.sound(now) && this.bulk(now) > this.bulk(made) ? now : made;
+    } catch { return made; }
+  }
   finish(op, why) { try { op.Build(); } catch { throw new Error(why); } if (!op.IsDone()) throw new Error(why); }
   dressed(op, b, picked, id) {
     const shape = op.Shape(), t = this.topology(b), faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length).fill(null), also = [];
@@ -979,7 +998,7 @@ export class Kernel {
   }
   // A fillet or chamfer once more, on the edges that lie where its own lead to at another place.
   worn(body, { kind, edges, size, two }, T, id) {
-    if (Math.abs(size - two) > 1e-9) throw new Error('a fillet or chamfer with two sizes is not repeated yet');
+    if (!(Math.abs(size - two) < 1e-9)) throw new Error('a fillet or chamfer with two sizes is not repeated yet');
     const to = p => this.xyz(this.pnt(p).Transformed(T)), t = this.topology(body), near = (p, q) => dist(p, q) < 1e-4;
     const picked = edges.map(e => { const [a, b, m] = [e.p1, e.p2, e.at].map(to), k = e.full ? t.edgeInfo.findIndex(q => q.full && near(q.c, to(e.c)) && Math.abs(q.r - e.r) < 1e-4) : t.edgeInfo.findIndex(q => near(q.at, m) && (near(q.p1, a) && near(q.p2, b) || near(q.p1, b) && near(q.p2, a))); if (k < 0) throw new Error(`an edge of the ${kind} is not there at each place`); return k; });
     const op = this.fitted(body, picked, size, less => {

@@ -127,7 +127,7 @@ function take(K, { o, F, n, out, ids, objects, obj, shapeOf, unique, notes }) {
     return [f];
   }
   if (type === 'Fillet') { if (F.bool('UseAllEdges')) no('a fillet on all edges is not read yet'); return [{ id, type: 'fillet', name, radius: F.num('Radius'), edges: picked('Base') }]; }
-  if (type === 'Chamfer') { const t = F.num('ChamferType'), f = { id, type: 'chamfer', name, edges: picked('Base'), length: F.num('Size'), mode: t === 1 ? 'lengths' : 'angle', length2: F.num('Size2', F.num('Size')), angle: t === 2 ? F.num('Angle', 45) : 45, ...(F.bool('FlipDirection') ? { flip: true } : {}) }; return [f]; }
+  if (type === 'Chamfer') { const t = F.num('ChamferType'), f = { id, type: 'chamfer', name, edges: picked('Base'), length: F.num('Size'), mode: t === 2 ? 'angle' : 'lengths', length2: t === 1 ? F.num('Size2', F.num('Size')) : F.num('Size'), angle: t === 2 ? F.num('Angle', 45) : 45, ...(F.bool('FlipDirection') ? { flip: true } : {}) }; return [f]; }
   if (type === 'Thickness') { const v = F.num('Value'), into = F.bool('Reversed'); return [{ id, type: 'shell', name, faces: picked('Base', ['Face']), thickness: into ? v : 0, outside: into ? 0 : v }]; }
   if (type === 'LinearPattern' || type === 'PolarPattern' || type === 'Mirrored') {
     if (F.num('TransformMode')) no('a repetition of the whole body is not read yet');
