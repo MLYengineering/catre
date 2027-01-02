@@ -531,7 +531,8 @@ def short(tag, support, d):
         arc, (last,) = d[1] >> 2 if at == 2 else 1, unpack_from('<d', d, at)
         degree, knots, flat, at, wide, lead = axis(d, at+8)
         n, first, begin = len(flat)-degree-1, 0., 1
-        need(not wide and n > degree and len(d) == at+16*n, 'spline form')
+        # One more byte, 4n+1, behind the poles of one spline that carries an extrusion. What it says is not known.
+        need(not wide and n > degree and (len(d) == at+16*n or len(d) == at+16*n+1 and d[0] == 0x3a and d[-1] & 3 == 1), 'spline form')
     else:
         need(d[0] == 1 and d[2:4] == b'\1\1' and d[5] == 1 and d[1] & 3 == d[4] & 3 == 1 and d[1] > 1 and d[4] > 5, 'spline form')
         degree, k, lead = d[1] >> 2, d[4] >> 2, 0
