@@ -300,7 +300,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         const moves = f.type === 'rectpattern' || f.type === 'userpattern' ? seen.shifts.map(s => p => add(p, s))
           : f.type === 'circpattern' ? seen.turns.map(a => turn(seen.axis, a)) : [p => sub(p, mul(seen.plane.n, 2 * dot(sub(p, seen.plane.o), seen.plane.n)))];
         // A later feature can repeat the copies, so they are kept too where the file gets a pattern.
-        rows[f.id] = placeByPlace(f.features.map(id => rows[id] || []), moves, (list, T, i) => shifted(list, T, i + 2));
+        rows[f.id] = placeByPlace(K.spread(f.features, state).map(id => rows[id] || []), moves, (list, T, i) => shifted(list, T, i + 2));
         made = patterns(f, seen) || rows[f.id]; }
         for (const op of made) if (op.kind === 'rectpattern' && !op.dir2) { say(op, 'step', f.step1, 'LENGTH', op.step); say(op, 'count', f.count1, 'Integer', op.count); }
           else if (op.kind === 'circpattern') { say(op, 'count', f.count, 'Integer', op.count); if (op.step !== undefined) say(op, 'step', f.angle, 'ANGLE', op.step); else if (typeof f.count === 'string') say(op, 'step', `360/(${f.count})`, 'ANGLE', 360 / op.count); }

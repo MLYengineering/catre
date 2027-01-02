@@ -30,7 +30,7 @@ test('a second direction goes along, whichever of the two comes first', () => {
 test('what the writer does not know goes out as separate features', () => {
   for (const [more, n] of [[{ dir1: 'Z', count1: 2, step1: 5 }, 2], [{ dir1: { k: 'edge', at: [60, 40, 10] }, count1: 2, step1: 5 }, 2]]) { const q = plan([...plate(-45, 10), row(more)]); assert.equal(kinds(q.ops), `pad${' hole'.repeat(n)}`); }
   const later = plan([...plate(-45, 10), sketch('S3', rect(-5, -5, 5, 5), top), { id: 'K', type: 'pocket', name: 'K', sketch: 'S3', limit1: { value: 4 } }, row()]); assert.equal(kinds(later.ops), 'pad hole pocket rectpattern'); assert.deepEqual(later.ops.at(-1).features, [later.ops[1].name]); near(later.v, PLATE - 400 - 4 * bore);
-  const two = of([...plate(-45, 10), ring({ count: 4, mode: 'full', angle: 360 }), ring({ id: 'D', name: 'D', features: ['C'], axis: 'Z', count: 2, mode: 'full', angle: 360 })]); assert.equal(kinds(fromFeatures(two.K, two.doc, two.b).operations), 'pad hole circpattern hole hole hole');
+  const two = of([...plate(-45, 10), ring({ count: 4, mode: 'full', angle: 360 }), ring({ id: 'D', name: 'D', features: ['C'], axis: 'Z', count: 2, mode: 'full', angle: 360 })]); assert.equal(kinds(fromFeatures(two.K, two.doc, two.b).operations), 'pad hole circpattern hole hole hole hole');
 });
 test('a full turn stays a pattern, a partial one only where its side is known', () => {
   const full = plan([...plate(25, 0), ring({ count: 4, mode: 'full', angle: 360 })]); assert.deepEqual(full.ops.at(-1), { kind: 'circpattern', name: 'C', axis: 'Z', count: 4 }); near(full.v, PLATE - 4 * bore);

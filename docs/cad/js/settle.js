@@ -91,7 +91,7 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
     const own = { main: [] }; let at = 'main'; for (const o of p.operations) if (o.kind === 'body') own[at = o.name] ||= []; else own[at].push(o);
     const named = id => id === 'main' ? id : features.find(f => f.id === id)?.name, alone = id => own[named(id)]?.length && own[named(id)].every(o => o.kind === 'solid');
     const apart = by === 'solid' && bodies === 1 && all.length > 1 && !p.operations.some(o => o.body && !o.into), other = apart ? all.filter(([id]) => (one ? id !== one[0] : true) && all.every(([q]) => q === id || alone(q))).map(([, b]) => b.shape) : [];
-    return { plan: p, features, shape, other, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
+    return { plan: p, features, shape, other, errors, mixed: features.filter(f => state.seen[f.id]?.mixed).map(f => f.name), ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
     const { other, ...r } = shown(plain); if (by && !r.count) { if (r.shape && right(r.shape)) return { ...r, right: true }; const hit = other.find(right); if (hit) return { ...r, shape: hit, right: true }; }
     if (!plain.some(runs)) return r;
     let q = r; const turned = ahead(K, plain, upto); if (turned) { q = plainly(shown(turned)); if (by && q.shape && !q.count && right(q.shape)) return { ...q, right: true }; }
@@ -109,5 +109,6 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
   }
   // Without a name only the place was left to find a face by, and the solid does not bear it out.
   const blind = by ? plan.operations.filter(op => !op.off && [...(op.edges || []), ...(op.faces ? op.faces.map(t => [t]) : [])].some(e => !e.length || e.some(t => !t.feature))).map(op => `${op.name}: a face or edge it works on has no name that is known here`) : [];
-  return { ...first, same: false, by, judged, tried: ways.length, doubts: [...doubts, ...blind] };
+  const corners = by ? (first.mixed || []).map(n => `${n}: hollow and outer edges meet in its corners, and no record shows how CATIA rounds them`) : [];
+  return { ...first, same: false, by, judged, tried: ways.length, doubts: [...doubts, ...blind, ...corners] };
 }
