@@ -45,3 +45,10 @@ test('a sketch on such a plane goes into a CATPart with its place', () => {
   const q = build([...RIB, plane({ mode: 'middle', ref: face(0, 5, 15), ref2: face(0, 0, 30), reverse: true }), { ...sketch('S2', [], 'E'), entities: [{ id: 'c', type: 'point', x: 0, y: 0 }, { id: 'k', type: 'circle', c: 'c', r: 2 }] }, { id: 'B', type: 'pad', name: 'Pad.2', sketch: 'S2', limit1: { value: 5 }, limit2: { value: 5 } }]);
   assert.deepEqual(q.errors, []); const r = planFor(q.K, q.doc, q.b); assert.equal(r.how, 'features', JSON.stringify(r)); near(build(toFeatures(r.plan)).v, q.v);
 });
+test('corners are found by the faces that meet there', () => {
+  const at = (...p) => ({ k: 'vertex', at: p }), q = build(RIB), names = q.K.corner(q.b.state.body, at(30, 5, 30)); close(names, [30, 5, 30]); const all = q.b.state.body.corners; assert.equal(all.length, 8); assert.ok(all.every(c => c.f.length === 3));
+  let p = laid({ mode: 'through', ref: 'YZ', corners: [at(30, 5, 30)] }); close(p.o, [30, 0, 0]); p = laid({ mode: 'points', corners: [at(-30, -5, 0), at(30, -5, 0), at(-30, 5, 30)] }); near(Math.abs(p.n[2]), 10 / Math.hypot(10, 30)); near(p.o.reduce((s, x, i) => s + x * p.n[i], 0), [-30, -5, 0].reduce((s, x, i) => s + x * p.n[i], 0));
+  assert.match(laid({ mode: 'points', corners: [at(-30, -5, 0), at(30, -5, 0)] }), /three corners/); assert.match(laid({ mode: 'through', corners: [at(1, 2, 3)] }), /no longer there/);
+  // After the rib gets higher the corner goes along, by its names.
+  const c = all.find(c => Math.hypot(...c.at.map((x, i) => x - [30, 5, 30][i])) < 1e-9), high = RIB.map(f => f.id === 'P' ? { ...f, limit1: { value: 45 } } : f); close(laid({ mode: 'through', ref: 'XY', corners: [{ k: 'vertex', f: c.f, at: c.at }] }, high).o, [0, 0, 45]);
+});
