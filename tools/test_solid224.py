@@ -474,12 +474,14 @@ class Lumps(unittest.TestCase):
             def measured(shape):
                 out = integrate(shape)
                 return dict(out, shells={t: v for t in out['shells']}, volume=whole)
+            solid224._kept.cache_clear()
             with self.subTest(v=v), mock.patch.object(brep206.Shape, 'integrate', measured):
                 if found:
                     self.assertEqual(studio.solid(raw)['volume'], whole)
                 else:
                     with self.assertRaisesRegex(studio.Refused, 'inside out'):
                         studio.solid(raw)
+        solid224._kept.cache_clear()
 
 
 class Names(unittest.TestCase):
