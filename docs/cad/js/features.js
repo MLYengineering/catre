@@ -46,11 +46,11 @@ export const FEATURES = {
   rectpattern: {
     label: 'Rectangular pattern', short: 'RectPattern', make: () => ({ features: [], dir1: 'X', count1: 2, step1: 20, dir2: '', count2: 1, step2: 20 }),
     fields: [{ key: 'features', kind: 'features', label: 'Object', all: 'Whole body' }, { key: 'dir1', kind: 'axis', label: 'First direction' }, num('count1', 'Instances', ''), num('step1', 'Spacing'), { key: 'flip1', kind: 'bool', label: 'Reverse first' },
-      { key: 'dir2', kind: 'axis', label: 'Second direction', none: true }, num('count2', 'Instances', '', { when: f => f.dir2 }), num('step2', 'Spacing', 'mm', { when: f => f.dir2 }), { key: 'flip2', kind: 'bool', label: 'Reverse second', when: f => f.dir2 }],
+      { key: 'dir2', kind: 'axis', label: 'Second direction', none: true }, num('count2', 'Instances', '', { when: f => f.dir2 }), num('step2', 'Spacing', 'mm', { when: f => f.dir2 }), { key: 'flip2', kind: 'bool', label: 'Reverse second', when: f => f.dir2 }, { key: 'specs', kind: 'bool', label: 'Keep specifications' }],
   },
   circpattern: {
     label: 'Circular pattern', short: 'CircPattern', make: () => ({ features: [], axis: 'Z', count: 6, mode: 'full', angle: 360 }),
-    fields: [{ key: 'features', kind: 'features', label: 'Object', all: 'Whole body' }, { key: 'axis', kind: 'axis', label: 'Reference axis' }, num('count', 'Instances', ''), { key: 'mode', kind: 'choice', label: 'Parameters', options: [['full', 'Instances over an angle'], ['step', 'Angular spacing']] }, num('angle', 'Angle', '°')],
+    fields: [{ key: 'features', kind: 'features', label: 'Object', all: 'Whole body' }, { key: 'axis', kind: 'axis', label: 'Reference axis' }, num('count', 'Instances', ''), { key: 'mode', kind: 'choice', label: 'Parameters', options: [['full', 'Instances over an angle'], ['step', 'Angular spacing']] }, num('angle', 'Angle', '°'), { key: 'specs', kind: 'bool', label: 'Keep specifications' }],
   },
   body: { label: 'Body', make: () => ({}), fields: [], text: f => f.body ? 'What you build from here on belongs to the body it names.' : 'A new, empty body. What you build from here on belongs to it. It may stay beside the others. To go on in another body, right click that one in the tree. Add, Remove and Intersect lead back to the PartBody.' },
   booladd: { label: 'Add', make: () => ({ body: '' }), fields: [{ key: 'body', kind: 'body', label: 'Body to add' }] },
@@ -60,7 +60,7 @@ export const FEATURES = {
   combine: { label: 'Solid combine', short: 'Combine', make: () => ({ sketches: [] }), fields: [{ key: 'sketches', kind: 'sketches', label: 'Two profiles' }] },
   stiffener: { label: 'Stiffener', make: () => ({ thickness: 4 }), fields: [{ key: 'sketch', kind: 'sketch', label: 'Open profile' }, num('thickness', 'Thickness'), { key: 'reverse', kind: 'bool', label: 'Reverse direction' }] },
   thread: { label: 'Thread/Tap', short: 'Thread', make: () => ({ faces: [], depth: 15, pitch: 1.5 }), fields: [{ key: 'faces', kind: 'refs', label: 'Cylindrical face', want: { face: true }, one: true }, { key: 'pitch', kind: 'pitch', label: 'Pitch' }, num('depth', 'Thread depth'), { key: 'left', kind: 'bool', label: 'Left-hand thread' }, { key: 'reverse', kind: 'bool', label: 'Start at the other end' }] },
-  userpattern: { label: 'User pattern', short: 'UserPattern', make: () => ({ features: [] }), fields: [{ key: 'features', kind: 'features', label: 'Object', all: 'choose at least one' }, { key: 'sketch', kind: 'sketch', label: 'Positions' }] },
+  userpattern: { label: 'User pattern', short: 'UserPattern', make: () => ({ features: [] }), fields: [{ key: 'features', kind: 'features', label: 'Object', all: 'choose at least one' }, { key: 'sketch', kind: 'sketch', label: 'Positions' }, { key: 'specs', kind: 'bool', label: 'Keep specifications' }] },
   translate: { label: 'Translation', short: 'Translate', make: () => ({ dx: 10, dy: 0, dz: 0 }), fields: [num('dx', 'X'), num('dy', 'Y'), num('dz', 'Z')] },
   rotate: { label: 'Rotation', short: 'Rotate', make: () => ({ axis: 'Z', angle: 90 }), fields: [{ key: 'axis', kind: 'axis', label: 'Axis' }, num('angle', 'Angle', '°')] },
   symmetry: { label: 'Symmetry', make: () => ({ plane: 'YZ' }), fields: [{ key: 'plane', kind: 'plane', label: 'Reference' }] },

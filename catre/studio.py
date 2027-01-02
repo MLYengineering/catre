@@ -271,7 +271,7 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
 
 
 KEYS = dict(rib=('plane', 'frame', 'profile', 'path'), slot=('plane', 'frame', 'profile', 'path'), shaft=('plane', 'frame', 'profile', 'axis', 'angles'), groove=('plane', 'frame', 'profile', 'axis', 'angles'), fillet=('radius', 'edges'), chamfer=('length', 'length2', 'angle', 'first', 'edges'),
-            mirror=('plane',), rectpattern=('features', 'axis', 'sense', 'count', 'step', 'dir2', 'count2', 'step2'), circpattern=('features', 'axis', 'count', 'step'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
+            mirror=('plane',), rectpattern=('features', 'axis', 'sense', 'count', 'step', 'dir2', 'count2', 'step2', 'anew'), circpattern=('features', 'axis', 'count', 'step', 'anew'), shell=('inside', 'outside', 'faces'), thread=('face', 'limit', 'diameter', 'pitch', 'depth', 'left', 'length', 'support'))
 
 
 def _native(op, name, before, called):

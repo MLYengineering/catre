@@ -581,7 +581,7 @@ export class Kernel {
       if (state.hollow?.[state.at]) return this.boolean('Fuse', body(), tools, f.id);
       return this.boolean('Cut', body(), tools, f.id);
     };
-    const keep = (tools, sign, more = {}) => { state.tools[f.id] = { tools, sign, b: state.at, anchor: more.at?.[0] }; state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; state.body = put(tools, sign); };
+    const keep = (tools, sign, more = {}) => { state.tools[f.id] = { tools, sign, b: state.at, anchor: more.at?.[0], ...(sign < 0 && state.body && !state.hollow?.[state.at] ? { from: state.body } : {}) }; state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; state.body = put(tools, sign); };
     const note = more => { state.seen[f.id] = { ...(state.seen[f.id] || {}), ...more }; };
 
     switch (f.type) {
@@ -914,7 +914,7 @@ export class Kernel {
         if (f.type === 'scaling') { const k = V(f.ratio, 'ratio'); need(k > 0 && k <= 1000, 'the ratio has to be positive'); T.SetScale(this.pnt([0, 0, 0]), k); note({ ratio: k }); }
         const own = n => n.endsWith(`@${f.id}`) ? n.slice(0, -f.id.length - 1) : n, along = x => { const m = this.moved(x, T, f.id); return { ...m, names: m.names.map(own), also: m.also.map(a => a?.map(own)) }; }, m = along(b); if (this.volume(m.shape) < 0) m.shape = m.shape.Reversed(); state.body = m; state.threads = state.threads.map(q => q.b === state.at ? this.carried(q, T) : q);
         // What later features repeat moves along and keeps its names.
-        for (const [id, t] of Object.entries(state.tools)) if (t.b === state.at) state.tools[id] = { ...t, tools: t.tools.map(along), anchor: t.anchor && this.xyz(this.pnt(t.anchor).Transformed(T)) };
+        for (const [id, t] of Object.entries(state.tools)) if (t.b === state.at) state.tools[id] = { ...t, bite: undefined, tools: t.tools.map(along), ...(t.from ? { from: along(t.from) } : {}), anchor: t.anchor && this.xyz(this.pnt(t.anchor).Transformed(T)) };
         return;
       }
       default: throw new Error(`unknown feature ${f.type}`);
@@ -948,6 +948,12 @@ export class Kernel {
     ix.free();
     return { shape, names, also };
   }
+  // What a cut took from the part when it was made. CATIA keeps the tool cut down to that, and a pattern repeats it: `DesignIntent` 0, in 267
+  // public designs. With 1, in 43, it cuts with the whole tool at each place (Corpus, formats/h196.md). Five designs tell the two apart.
+  bitten(t, id) {
+    if (!t.from) return t.tools;
+    return t.bite ??= t.tools.flatMap(tool => { let piece; try { piece = this.combined('Common', tool, [t.from], `${id}:bite`); } catch { return []; } return Math.abs(this.bulk(piece) - this.bulk(tool)) < 1e-7 * (1 + this.bulk(tool)) ? [tool] : [piece]; });
+  }
   repeat(f, state, transforms) {
     const ids = f.features || [];
     if (!ids.length) {
@@ -961,7 +967,7 @@ export class Kernel {
       const t = state.tools[id], worn = state.worn?.[id];
       if (worn) { steps.push({ worn, T }); return; }
       if (!t) throw new Error('only features with a sketch of their own can be repeated');
-      const copies = t.tools.map(b => this.moved(b, T, `${f.id}.${i + 1}`)), last = steps[steps.length - 1];
+      const copies = (f.specs || f.type === 'mirror' ? t.tools : this.bitten(t, id)).map(b => this.moved(b, T, `${f.id}.${i + 1}`)), last = steps[steps.length - 1];
       if (last?.sign === t.sign) last.copies.push(...copies); else steps.push({ sign: t.sign, copies: [...copies] });
       made.tools.push(...copies); made.sign = t.sign; copied.push({ id, place: i, sign: t.sign, tools: copies });
     }));
