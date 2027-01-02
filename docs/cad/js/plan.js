@@ -239,9 +239,8 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
       if (f.type === 'body' && f.body) { home = f.body; continue; }
       if (f.type === 'body') { held[home = f.id] = []; made = [{ kind: 'body', name: f.name }]; }
       else if (f.type in TAKES) {
-        if (f.into) throw new Error(`${f.name}: a body inside a further body cannot be written yet`);
-        if (f.type === 'boolintersect') throw new Error('an intersection of bodies cannot be written yet');
-        how[f.body] = TAKES[f.type]; made = [{ kind: how[f.body], name: f.name, body: rows[f.body][0].name }];
+        if (f.into && !held[f.into]?.length) throw new Error(`${f.name}: a further body that starts with a body cannot be written yet`);
+        how[f.body] = TAKES[f.type]; made = [{ kind: how[f.body], name: f.name, body: rows[f.body][0].name, ...(f.into && rows[f.into] ? { into: rows[f.into][0].name } : {}) }];
       } else if (f.type === 'pad' || f.type === 'pocket') {
         const sk = state.sketches[f.sketch];
         let [a, b] = seen.range; if (seen.shaped && !open(f)) throw new Error('a limit that is not flat cannot be written yet');
@@ -332,10 +331,12 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     } catch (e) { if (off) { asleep.push(f.name); continue; } const x = new Error(`${f.name}: ${e.message}`); x.feature = f.id; throw x; }
   }
   // A body stands right before what takes it, one that nothing takes stands at the end.
-  const several = Object.keys(held).length > 1, ops = several ? every.filter(o => o.kind === 'plane') : [], put = id => { if (!held[id].length) throw new Error(`${rows[id][0].name}: the body is empty`); ops.push(rows[id][0], ...held[id]); }, ids = Object.keys(held).slice(1);
-  for (const op of several ? held.main : every) { const id = op.body && ids.find(i => rows[i][0].name === op.body); if (id) put(id); ops.push(op); }
+  const several = Object.keys(held).length > 1, ops = several ? every.filter(o => o.kind === 'plane') : [], ids = Object.keys(held).slice(1),
+    lay = list => { for (const op of list) { const id = op.body && ids.find(i => rows[i][0].name === op.body); if (id) put(id); ops.push(op); } }, put = id => { if (!held[id].length) throw new Error(`${rows[id][0].name}: the body is empty`); ops.push(rows[id][0]); lay(held[id]); };
+  lay(several ? held.main : every);
   for (const f of doc.features) if (f.type === 'body' && held[f.id] && !how[f.id]) put(f.id);
-  if (ops.find(o => o.kind !== 'plane')?.kind === 'body') throw new Error('the PartBody starts with a body, and the writer needs a pad, a shaft or a rib of its own there');
+  // The PartBody can be empty or begin with a body. What it begins with is taken over as it is: CATIA calls that an Assemble.
+  if (several && held.main[0]?.body && held.main[0].kind !== 'add') throw new Error(`${held.main[0].name}: there is nothing in the PartBody yet to work on`);
   const wanted = said.filter(s => ops.includes(s.op)).map(s => ({ ...s, put: f => { s.op.formulas = { ...s.op.formulas, [s.dimension]: f }; } })), parameters = doc.parameters?.length ? formulated(doc.parameters, scope, wanted) : [];
   return { schema: 'catre.plan/1', name: doc.name || 'Part', ...(parameters.length ? { parameters } : {}), operations: ops, ...(left.length ? { left } : {}), ...(asleep.length ? { asleep } : {}) };
 }
@@ -629,9 +630,10 @@ const add3 = (o, h, v, q) => add(add(o, mul(h, q[0])), mul(v, q[1]));
 export function verify(K, plan, shape, others = []) {
   const r = new K.constructor(K.oc).build({ features: toFeatures(plan), parameters: [] });
   const bad = Object.values(r.errors)[0], got = solids(r.state);
-  if (bad || !got.main) return { ok: false, why: bad || 'nothing was built' };
+  if (bad || !got.main && !got.others.length) return { ok: false, why: bad || 'nothing was built' };
+  if (!got.main !== !shape) return { ok: false, why: shape ? 'the PartBody came out empty' : 'the PartBody is empty and came out with a solid' };
   if (got.others.length !== others.length) return { ok: false, why: `${got.others.length} further bodies were built, not ${others.length}` };
-  const mine = [got.main.shape, ...got.others], all = [shape, ...others], v = all.reduce((n, s) => n + K.volume(s, true), 0), w = mine.reduce((n, s) => n + K.volume(s, true), 0);
+  const mine = [...(shape ? [got.main.shape] : []), ...got.others], all = [...(shape ? [shape] : []), ...others], v = all.reduce((n, s) => n + K.volume(s, true), 0), w = mine.reduce((n, s) => n + K.volume(s, true), 0);
   // Two solids with the same faces and edges at the same places are one. This comes first: to cut a rounded solid
   // from itself can keep the kernel busy for ever. Another volume says enough too.
   if (mine.every((s, i) => alike(K, s, all[i]))) return { ok: true, volume: v, planned: w, more: 0, less: 0 };
@@ -657,8 +659,8 @@ export function alike(K, a, b) {
 // The strongest plan there is: the features themselves, else layers read from the solid.
 export function planFor(K, doc, built, simple = false) {
   const { main, others } = solids(built.state, doc.features), tried = [];
-  if (!main) throw new Error(others.length ? 'the PartBody is empty' : 'there is no solid yet');
-  const shape = main.shape;
+  if (!main && !others.length) throw new Error('there is no solid yet');
+  const shape = main?.shape;
   if (simple) tried.push('only pads, pockets and holes were asked for');
   // First with sketches that follow their planes and faces, then with each in its own place.
   else for (const [follow, limits] of [[true, true], [true, false], [false, false]]) try {
