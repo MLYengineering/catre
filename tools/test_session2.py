@@ -583,7 +583,7 @@ class EngineTests(TestCase):
         env = dict(os.environ, WINEDEBUG='-all')
         done = subprocess.run([*cls.command, '//nologo', cls.native(script), *args], capture_output=True,
                               text=True, timeout=600, env=env, cwd=cls.work)
-        return done.stdout
+        return done.stdout or done.stderr          # a script that does not compile says so there
 
     def run_macro(self, name, scenario='', prepare=None, again=False):
         folder = self.work/name
@@ -716,16 +716,26 @@ class EngineTests(TestCase):
         shutil.copy(session2.ROOT/'examples/native/K5_13.CATPart', source)
         driver = ['Set Fso = CreateObject("Scripting.FileSystemObject")',
                   'ReportPath = Fso.BuildPath(WScript.Arguments(0), "patch_report.txt")',
-                  'Patcher = ""', 'Found = ""',
+                  'Patcher = ""', 'Found = ""', 'On Error Resume Next',
                   'PatchFile "t", Fso.BuildPath(WScript.Arguments(0), "real.CATPart"), '
                   'Fso.BuildPath(WScript.Arguments(0), "changed.CATPart"), '
                   f'"{bold146.double_hex(16.0)}", "{bold146.double_hex(17.0)}", 1, "", ""',
-                  'WScript.Echo "patched"']
+                  'If Err.Number = 0 Then WScript.Echo "patched" Else WScript.Echo "stopped: " & Reason']
         macro = self.macro.replace(BIND, 'Set CATIA = Nothing')
         self.assertTrue(macro.endswith('\r\nCATMain\r\n'))
         script = self.work/'patch.vbs'
         script.write_bytes((macro[:-len('CATMain\r\n')]+'\r\n'.join(driver)+'\r\n').encode('ascii'))
-        self.assertIn('patched', self.execute(script, self.native(self.work)))
+        said = self.execute(script, self.native(self.work))
+        if 'stopped' in said:
+            # Where ADODB is there, its iso-8859-1 gives the bytes 80 to 9F back as other characters. So it was in the
+            # second native session, and its macro is closed (docs/NATIVE-RUN-2.md, test 2). What has to hold is that the
+            # routine notices, and that no later step takes the copy for a good one.
+            self.assertEqual(said.strip(), 'stopped: patcher_not_faithful')
+            report = (self.work/'patch_report.txt').read_text(encoding='ascii')
+            self.assertIn('t.patch.method=adodb', report)
+            self.assertNotIn('t.patch.replaced', report)
+            return
+        self.assertIn('patched', said)
         before, after = source.read_bytes(), (self.work/'changed.CATPart').read_bytes()
         at = before.find(bytes.fromhex(bold146.double_hex(16.0)))
         self.assertEqual(after, before[:at]+bytes.fromhex(bold146.double_hex(17.0))+before[at+8:])
