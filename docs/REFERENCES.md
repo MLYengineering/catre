@@ -466,7 +466,7 @@ whether a number was present in [catre #1](https://github.com/MLYengineering/cat
 ### Which diagonal changed?
 
 **Offline counterexample · 1 January 2027.** On the synthetic R21 riser in
-[open PR #87](https://github.com/MLYengineering/catre/pull/87), changing the
+[merged PR #87](https://github.com/MLYengineering/catre/pull/87), changing the
 wrong diagonal can pass both a mesh volume check and a centroid check.
 The single-corner control moves the centroid by 0.011 mm. Four adjacent
 pairs also move it. Both diagonal pairs leave it at (0, 0, 3) mm.
@@ -527,4 +527,56 @@ a,b = out['14'],out['23']
 assert abs(a[0]-b[0]) < 1e-8 and dist(a[1],b[1]) < 1e-8
 assert a[2] < 0 < b[2] and abs(a[2]+b[2]) < 1e-7
 assert all(dist(out[k][1],a[1]) > 0.01 for k in ['1','12','13','24','34'])
+```
+
+### What survives restart?
+
+**2 January 2027 · synthetic report check only.** At [ccfbd3f](https://github.com/MLYengineering/catre/blob/ccfbd3f5cc016c306d06ff7bb6e9fd98a5da170f/tools/macro225.py#L1194-L1263),
+the Session 3 draft records a dimension after restart. Its Python
+per-case verdict uses the edit status and the geometric measurements.
+A row marked `held` alone cannot establish that the driving value persisted.
+
+Of 33 cases, 11 specify both old and new numeric values. In these 11,
+start with the expected measurements at each stage. Change only the
+reported dimension after restart. The result remains `held` in 11/11
+with the old value and 11/11 with an unreadable value. In contrast,
+either adding 1 mm³ to the final volume or replacing the restart
+centroid with (100, 100, 100) mm gives `failed` in 11/11 per control.
+For A0 the distinction is a 22 mm solid with a reported 16 mm driver.
+
+For review, check the intended feature and dimension against the target
+at edit, reopen and restart. Treat an unreadable value as unresolved.
+[Cardis #85](https://github.com/MadManJohnSmith/cardis/issues/85) also
+requires parser readback and [#86](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8291297443)
+requires CATIA-made references. The 11 cases provide **zero native
+confirmations** here. This checks only Python dictionaries, with no files,
+macro execution, independent references or evidence of a CATIA fault.
+
+Run with Python from the [tested checkout](https://github.com/MLYengineering/catre/tree/ccfbd3f5cc016c306d06ff7bb6e9fd98a5da170f).
+
+```python
+from tools.macro225 import listed_cases, read_case, target, STATES
+cases = list(listed_cases())
+numeric = [c for c in cases if c.edit and c.edit[2] is not None]
+assert len(cases) == 33 and len(numeric) == 11
+for c in numeric:
+    k = c.key.lower()
+    obs = {k+'.end':'complete', 'f_'+k+'.end':'complete', k+'.edit':'done'}
+    for state in STATES:
+        p = k+'.'+state
+        v, xyz = target(c,state) or (0,None)
+        obs[p+'.volume'] = str(v)
+        if xyz:
+            obs[p+'.cog'] = ' '.join(map(str,xyz))
+        if state != 'opened':
+            obs[p+'.dim'] = str(c.edit[2 if state=='updated' else 3])
+    def result(changes):
+        return read_case(c, {**obs, **changes})['result']
+    d = k+'.fresh.dim'
+    assert result({}) == 'held'
+    assert result({d:str(c.edit[2])}) == 'held'
+    assert result({d:'unreadable'}) == 'held'
+    assert result({k+'.fresh.volume':str(c.after[0]+1)}) == 'failed'
+    assert result({k+'.fresh.cog':'100 100 100'}) == 'failed'
+    print(c.key)
 ```
