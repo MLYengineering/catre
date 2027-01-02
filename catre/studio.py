@@ -242,7 +242,10 @@ def _wall(ref, called, what, words=('end', 'start', 'side')):
     name = str(ref.get('feature'))
     demand(name not in called or called[name], f'{what}: more than one feature is called {name}')
     made = called.get(name)
-    demand(made and made['kind'] in ('pad', 'pocket'), f'{what}: {name} is no earlier pad or pocket')
+    # The sides of a Shaft are named like those of a Pad, 438 of 438 in R21 (Codex, 2 January 2027). Of its two ends one design tells, so they are not.
+    turned = made and made['kind'] == 'shaft'
+    demand(made and made['kind'] in ('pad', 'pocket', 'shaft'), f'{what}: {name} is no earlier pad, pocket or shaft')
+    demand(not turned or ref['face'] == 'side' and 'side' in words, f'{what}: the flat ends of a part of a turn have names that are read, not written')
     demand(not ref.get('more'), f'{what}: a face that goes by further names is read, not written')
     demand('copy' not in ref, f'{what}: a face of a copy has a name that is read, not written')
     new = dict(feature=made['name'], face=ref['face'])
@@ -1259,7 +1262,7 @@ def _specification(plan, told=None):
         home()
         step = None
         raw = _renamed(raw, names)
-        raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed), held224.add(rows, placed), told.extend(params224.add(rows, plan))))
+        raw = native212.extend(raw, placed, lambda rows: (plane224.add(rows, plan['operations']), curve224.settle(rows, placed), held224.add(rows, placed), told.extend(params224.add(rows, plan)), told.append(dict(unsure=len(rows.unsure)))))
     except (ValueError, KeyError, StopIteration, graft172.Stop) as exc:
         raise Refused((f'{step}: ' if step else '')+str(exc)) from exc
     return raw
@@ -2228,6 +2231,9 @@ def write(plan, route=None):
                   release='V5R21', read_back=True, catia_tested=False, evidence=EVIDENCE[taken])
     if plan.get('parameters') and told:
         report.update(parameters=len(plan['parameters']), formulas=told[0], **({'formulas_left': told[1]} if told[1] else {}))
+    # Edges between two features, where no public part tells which of both faces is the left one (H-250).
+    if told and told[-1]['unsure']:
+        report['edges_without_a_rule'] = told[-1]['unsure']
     # How many constraints its sketches hold, counted as `read` gives them. The writer leaves out a kind it has no row for.
     report['constraints'] = sum(len(held['constraints']) for held in back.get('sketches', {}).values())
     # What holds the place of each hole, where the file says it otherwise than the plan. A complete part has names of its own.
