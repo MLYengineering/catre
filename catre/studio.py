@@ -276,14 +276,15 @@ KEYS = dict(rib=('plane', 'frame', 'profile', 'path'), slot=('plane', 'frame', '
 
 def _native(op, name, before, called):
     kind = op['kind']
-    more = set(op)-{'kind', 'name', *KEYS[kind]}
+    more = set(op)-{'kind', 'name', *KEYS[kind], *(('inner',) if kind in ('shaft', 'groove', 'rib', 'slot') else ())}
     demand(not more, f'{name}: {", ".join(sorted(map(str, more)))} cannot be written for a {kind}')
     if kind in ('rib', 'slot'):
         path = op.get('path')
         demand(type(path) is dict and 'space' not in path, f'{name}: its path is the curve of one sketch')
         where = {k: v for k, v in path.items() if k in ('plane', 'frame')}
         demand(set(path) <= {'plane', 'frame', 'circle', 'ellipse', 'points', 'edges', 'open', 'constraints'}, f'{name}: its path holds more than a plane and a curve')
-        return dict(kind=kind, name=name, **_place(op, name), profile=_profile(op.get('profile'), name),
+        outline = _profile(op.get('profile'), name)
+        return dict(kind=kind, name=name, **_place(op, name), profile=outline, **({'inner': _openings(op['inner'], outline, name)} if op.get('inner') else {}),
                     path=dict(_place(where, f'{name}, path'), **_profile({k: v for k, v in path.items() if k != 'constraints'}, f'{name}, path', True)))
     if kind in ('shaft', 'groove'):
         axis = op.get('axis', 'V')
@@ -296,7 +297,7 @@ def _native(op, name, before, called):
         demand(type(angles) in (list, tuple) and len(angles) == 2, f'{name}: a first and a second angle are needed')
         angles = [_number(v, f'{name}, angle', 0, 360) for v in angles]
         demand(0 < sum(angles) <= 360, f'{name}: the angles add up to more than a full turn')
-        return dict(kind=kind, name=name, **_place(op, name), profile=outline, axis=axis, angles=angles)
+        return dict(kind=kind, name=name, **_place(op, name), profile=outline, **({'inner': _openings(op['inner'], outline, name)} if op.get('inner') else {}), axis=axis, angles=angles)
     demand(before, f'{name}: there is nothing to work on')
     if kind in ('fillet', 'chamfer'):
         size = 'radius' if kind == 'fillet' else 'length'
@@ -370,7 +371,7 @@ def checked(plan):
         for k in ('either', 'check', 'features', 'into'):
             demand(k not in op or k == 'features' and kind in ('rectpattern', 'circpattern') and type(op[k]) is list and len(op[k]) < 2, f'operation {n}: {k!r} is read, not written')
         demand('thin' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written as a thin wall')
-        demand('inner' not in op or kind in ('pad', 'pocket'), f'operation {n}: only a pad or pocket is written with outlines inside another')
+        demand('inner' not in op or kind in ('pad', 'pocket', 'shaft', 'groove', 'rib', 'slot'), f'operation {n}: only what has an outline is written with outlines inside it')
         demand(kind in ('plane', 'pad', 'pocket', 'hole', *NATIVE, *body224.KINDS), f'operation {n}: {kind!r} cannot be written')
         name = re.sub(r'[^A-Za-z0-9._ -]', '_', str(op.get('name') or f'{kind.title()}.{n}'))[:60]
         demand(not (op.get('next') or op.get('upto')) or kind in ('pad', 'pocket') or kind == 'hole' and op.get('next') is True and op.get('depth') is None, f'{name}: only a pad, pocket or hole ends at geometry')
@@ -930,8 +931,7 @@ def _outlined(raw, sketch, profile, smooth=True):
     from tools import graft172, outline182
     shape = _halved(profile)
     n = len(shape['points'])
-    first = next((i for i, e in enumerate(shape['edges']) if e[0] == 'line'), None)
-    demand(first is not None, 'an outline of arcs alone is not written')
+    first = next((i for i, e in enumerate(shape['edges']) if e[0] == 'line'), 0)           # arcs alone start with the first of them
     kept = [[k, *(r if r in ('H', 'V') else (r-first) % n if type(r) is int else f'{r[0]}{(int(r[1:])-first) % n}' for r in refs)]
             for k, *refs in shape.pop('constraints', ())]
     shape = {k: v[first:]+v[:first] for k, v in shape.items()}

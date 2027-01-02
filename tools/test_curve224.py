@@ -55,6 +55,36 @@ class Curves(unittest.TestCase):
                     _, back = self.good([drawn('pad', 'P', profile, **where)])
                     self.assertAlmostEqual(area(back['operations'][0]['profile']), area(profile), 6)
 
+    def test_outlines_of_arcs_alone(self):
+        ring = dict(points=[[10, 0], [0, 10], [-10, 0], [0, -10]], edges=[['arc', 6, 6], ['arc', -6, 6], ['arc', -6, -6], ['arc', 6, -6]])
+        lens = dict(points=[[-10, 0], [10, 0]], edges=[['arc', 0, -4], ['arc', 0, 6]])
+        for name, profile in dict(ring=ring, lens=lens).items():
+            for kind, a, b in (('pad', 0, 10), ('pocket', -4, 0)):
+                with self.subTest(name, kind=kind):
+                    block = [] if kind == 'pad' else [drawn('pad', 'B', dict(points=[[-30, -30], [30, -30], [30, 30], [-30, 30]], edges=[LINE]*4), -20, 0)]
+                    _, back = self.good(block+[drawn(kind, 'P', profile, a, b)])
+                    self.assertAlmostEqual(area(back['operations'][-1]['profile']), area(profile), 6)
+
+    def test_openings_of_what_is_turned_or_carried(self):
+        frame = dict(points=[[10, 0], [30, 0], [30, 20], [10, 20]], edges=[LINE]*4)
+        hole, square = dict(circle=[20, 10, 4]), dict(points=[[13, 3], [16, 3], [16, 6], [13, 6]], edges=[LINE]*4)
+        way = dict(plane='YZ', points=[[0, 0], [0, 50]], edges=[LINE], open=True)
+        for kind, more in (('shaft', dict(axis='V', angles=[360, 0])), ('rib', dict(path=way))):
+            with self.subTest(kind):
+                _, back = self.good([dict(kind=kind, name='S', plane='XY', profile=frame, inner=[hole, square], **more)])
+                self.assertEqual(len(back['operations'][0]['inner']), 2)
+        block = drawn('pad', 'B', dict(points=[[-50, -50], [50, -50], [50, 50], [-50, 50]], edges=[LINE]*4), -50, 50)
+        for kind, more in (('groove', dict(axis='V', angles=[360, 0])), ('slot', dict(path=way))):
+            with self.subTest(kind):
+                # What is new about a Groove or a Slot is so without an opening too.
+                made = [studio.write(plan([block, dict(kind=kind, name='S', plane='XY', profile=frame, **more, **extra)]))[0] for extra in ({}, dict(inner=[hole]))]
+                self.assertEqual(*([f for _, _, f in recipes194.check(raw) if f] for raw in made))
+                self.assertEqual((combine196.check(combine196.Tree.read(made[1])), built226.check(made[1])['between_the_streams']), ([], {}))
+
+    def test_openings_beside_further_bodies(self):
+        pipe = drawn('pad', 'A', dict(circle=[0, 0, 12]), 0, 42, inner=[dict(circle=[0, 0, 10])])
+        self.good([pipe, dict(kind='body', name='B'), drawn('pad', 'C', dict(circle=[0, 0, 8]), -12, 12, plane='YZ', inner=[dict(circle=[0, 0, 3])]), dict(kind='add', name='D', body='B')])
+
     def test_other_features_with_them(self):
         pin = dict(points=[[-20, -8], [-10, -8]], edges=[LINE, ['spline', [-12, -3], [-18, -2]]])
         lathe = dict(points=[[5, 0], [20, 0], [12, 40], [5, 40]], edges=[LINE, ['spline', [18, 15], [10, 28]], LINE, LINE])
@@ -226,7 +256,7 @@ class Openings(unittest.TestCase):
         two = [round_(-40, 0, 5), round_(40, 0, 5)]
         for ops, why in (([drawn('pad', 'P', PLATE, inner=[round_(90, 0, 5)])], 'within the outline'), ([drawn('pad', 'P', PLATE, inner=[round_(0, 0, 20), round_(0, 0, 5)])], 'an outline of its own'),
                          ([drawn('pad', 'P', PLATE, inner=two), dict(kind='fillet', name='F', radius=1, edges=[[dict(feature='P', face='side'), top]])], 'nothing says which'),
-                         ([BLOCK, dict(kind='hole', name='H', x=0, y=0, diameter=3, depth=None, inner=two)], 'only a pad or pocket')):
+                         ([BLOCK, dict(kind='hole', name='H', x=0, y=0, diameter=3, depth=None, inner=two)], 'only what has an outline')):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan(ops))
 

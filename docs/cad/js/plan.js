@@ -11,6 +11,8 @@ const clean = x => { const r = Math.round(x * 1e7) / 1e7; return Object.is(r, -0
 
 // An outline with each of its points taken elsewhere.
 const led = (pr, map) => pr.circle ? { circle: [...map(pr.circle.slice(0, 2)), pr.circle[2]] } : pr.ellipse ? { ellipse: pr.ellipse.map(map) } : { ...pr, points: pr.points.map(map), edges: pr.edges.map(e => e[0] === 'line' ? e : e[0] === 'arc' ? ['arc', ...map(e.slice(1))] : [e[0], ...e.slice(1).map(map)]) };
+// The openings of an outline.
+const within = (part, map) => part.holes.length ? { inner: part.holes.map(h => outline(h, map, null)) } : {};
 // A loop of curves as an outline of the plan.
 function outline(loop, map, sketch) {
   if (loop.length === 1 && loop[0].kind === 'circle') return { circle: [...map(loop[0].c).map(clean), clean(loop[0].r)] };
@@ -155,10 +157,12 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     }
     throw new Error('one of its faces is no side of an outline');
   };
+  // Up to the next face is a limit of its own, whatever shape that face has.
+  const open = f => limits && !f.symmetric && f.limit1?.mode === 'next' && (f.limit2?.mode || 'dim') === 'dim';
   // Where a pad or pocket ends. What the writer does not know stays the length it has.
   const ending = (op, f, seen, where) => {
     const sign = f.type === 'pad' ? 1 : -1, first = (f.reverse ? -sign : sign) * where.way > 0 ? 'to' : 'from', other = first === 'to' ? 'from' : 'to', kind = l => l?.mode || 'dim', far = k => { op[k] = k === 'to' ? 1e4 : -1e4; };
-    if (f.symmetric || seen.shaped) return;
+    if (f.symmetric || seen.shaped && !open(f)) return;
     for (const [k, l] of [[first, f.limit1], [other, f.limit2]]) {
       if (kind(l) === 'last' && f.type === 'pocket') { far(k); op.through = true; }
       else if (kind(l) === 'next' && k === first) { far(k); op.next = k; }
@@ -230,7 +234,7 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
         how[f.body] = TAKES[f.type]; made = [{ kind: how[f.body], name: f.name, body: rows[f.body][0].name }];
       } else if (f.type === 'pad' || f.type === 'pocket') {
         const sk = state.sketches[f.sketch];
-        let [a, b] = seen.range; if (seen.shaped) throw new Error('a limit that is not flat cannot be written yet');
+        let [a, b] = seen.range; if (seen.shaped && !open(f)) throw new Error('a limit that is not flat cannot be written yet');
         made = prisms(f.type, f.name, regions(sk.sketch, sk.name), stand(f.sketch), a, b, stand(f.sketch).turned ? null : sk.sketch);
         regions(sk.sketch, sk.name).forEach((r, i) => Object.assign(made[i], ties(sk.sketch, [r.outer, ...r.holes], stand(f.sketch).map, V, (n, ...t) => say(made[i], `tie${n}`, ...t))));
         // As long to both sides of its sketch: one length, and the other follows it.
@@ -262,24 +266,24 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
       } else if (f.type === 'shaft' || f.type === 'groove') {
         // The writer turns about an axis of the sketch, so the sketch gets a frame with its V axis on the axis.
         const sk = state.sketches[f.sketch], x = seen.axis, o = add(x.o, mul(x.d, dot(sub(sk.frame.o, x.o), x.d))), own = { o, h: cross(x.d, sk.frame.n), v: x.d, n: sk.frame.n }, parts = regions(sk.sketch, sk.name);
-        if (parts.length !== 1 || parts[0].holes.length) throw new Error('only one outline without openings can be turned');
+        if (parts.length !== 1) throw new Error('only one outline can be turned');
         let where = onto(own), axis = 'V';
         if (where.name !== 'frame') { const m = where.map([0, 0]), q = where.map([0, 1]); if (where.at || Math.hypot(...m) > 1e-9) where = { name: 'frame', map: p => p, frame: framed(own) }; else axis = Math.abs(q[1]) > 0.5 ? 'V' : 'H'; }
         const turnedTies = []; let turn = q => where.map(to2(own, to3(sk.frame, ...q))), angles = seen.angles;
         const w = stand(f.sketch), p = w.led && to2(w.p, x.o), e = w.led && [dot(x.d, w.p.h), dot(x.d, w.p.v)];
         if (w.led && Math.abs(p[0] * e[1] - p[1] * e[0]) < 1e-9 && e.some(c => Math.abs(Math.abs(c) - 1) < 1e-12)) { where = w; turn = w.map; axis = Math.abs(e[1]) > 0.5 ? 'V' : 'H'; if (e[0] + e[1] < 0) angles = [...angles].reverse(); }
-        made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, profile: outline(parts[0].outer, turn, null), axis, angles: angles.map(clean), ...ties(sk.sketch, [parts[0].outer], turn, V, (n, ...t) => turnedTies.push([`tie${n}`, ...t])) }];
+        made = [{ kind: f.type, name: f.name, plane: where.name, ...(where.frame ? { frame: where.frame } : {}), ...where.on, profile: outline(parts[0].outer, turn, null), ...within(parts[0], turn), axis, angles: angles.map(clean), ...ties(sk.sketch, [parts[0].outer], turn, V, (n, ...t) => turnedTies.push([`tie${n}`, ...t])) }];
         for (const t of turnedTies) say(made[0], ...t); [f.angle1, f.angle2].forEach((t, i) => say(made[0], `angle${i}`, t, 'ANGLE', made[0].angles[i]));
       } else if (f.type === 'rib' || f.type === 'slot') {
         // An outline and the one curve of a second sketch, each in its own plane.
         if (!f.path) throw new Error('a path that is no sketch cannot be written to a CATPart yet');
         const sk = state.sketches[f.sketch], way = state.sketches[f.path], parts = regions(sk.sketch, sk.name), { loops, open } = chains(way.sketch.entities.filter(e => e.type !== 'point' && !e.construction && !e.axis).map(e => curve(e, table(way.sketch))).filter(Boolean)), run = loops[0] || open[0];
         if (loops.length + open.length !== 1) throw new Error('the path is not one connected curve');
-        if (parts.length !== 1 || parts[0].holes.length) throw new Error('only one outline without openings can be carried along a path');
+        if (parts.length !== 1) throw new Error('only one outline can be carried along a path');
         // A level sketch above its plane keeps its height in a frame of its own.
         const home = stand(f.sketch), lie = (w, frame) => w.at ? { at: { plane: 'frame', frame: framed(frame) }, map: q => q } : { at: { plane: w.name, ...(w.frame ? { frame: w.frame } : {}), ...w.on }, map: w.map };
         const a = lie(home, sk.frame), b = lie(onto(way.frame), way.frame), { constraints: _c, ...path } = loops.length ? outline(run, b.map, null) : track(run, b.map);
-        made = [{ kind: f.type, name: f.name, ...a.at, profile: outline(parts[0].outer, a.map, null), path: { ...b.at, ...path } }];
+        made = [{ kind: f.type, name: f.name, ...a.at, profile: outline(parts[0].outer, a.map, null), ...within(parts[0], a.map), path: { ...b.at, ...path } }];
       } else if (f.type === 'chamfer' && (seen.skew || Math.abs(seen.lengths[0] - seen.lengths[1]) >= 1e-9)) {
         // Each edge says on which of its two faces the first length lies. An edge that is named twice says it once.
         const [one, two] = seen.laid, list = edges(seen.pairs), of = new Map(seen.pairs.map((p, i) => [p.join('|'), seen.firsts[i]])), first = [...of.values()];
