@@ -234,10 +234,20 @@ def sag(body):
 
 
 def meshed(body):
-    """The mesh, with finer chords where a triangle beside a curved rim would fall over."""
+    """The mesh, with finer chords where a triangle beside a curved rim would fall over, and coarser ones on a surface so large
+    that 0.1 mm would ask for too many triangles."""
     fine = sag(body)
-    for k in (1, 3, 9, 27) if any(s.kind in ('sphere', 'patch') for s, _ in body.faces) or any(e.arc and not isinstance(e.arc, body232.Arc) for e in body.edges.values()) else (1,):
-        mesh = display232.mesh(body, fine/k)
+    free = any(s.kind in ('sphere', 'patch') for s, _ in body.faces) or any(e.arc and not isinstance(e.arc, body232.Arc) for e in body.edges.values())
+    steps = [1, 3, 9, 27] if free else [1]
+    while steps:
+        k = steps.pop(0)
+        try:
+            mesh = display232.mesh(body, fine/k)
+        except Open as why:
+            if 'too many triangles' not in str(why) or not .02 < k <= 1:
+                raise
+            steps = [k/4]
+            continue
         if not turned(mesh, body):
             break
     return mesh._replace(sag=display232.SAG)

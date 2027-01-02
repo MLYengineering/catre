@@ -572,7 +572,7 @@ def mesh(body, sag=SAG, flat=True):
     # Edges that are no arc, and arcs whose curves run in another pace, are cut by parts of their way. So is every face with one.
     bent = {e: charts.along[e] for e, edge in body.edges.items() if e in charts.along and (edge.arc or not charts.regular(e))}
     whole = {e: 1. if e in bent else body232.sweep(body, edge) for e, edge in body.edges.items() if edge.arc or e in bent}
-    cuts = {e: free249.parts(bent[e], sag) if e in bent else _angles(body, body.edges[e], w, sag) for e, w in whole.items()}
+    cuts = {e: free249.parts(bent[e], sag, charts.places[e]) if e in bent else _angles(body, body.edges[e], w, sag) for e, w in whole.items()}
     _agree([q for i, q in enumerate(charts) if i not in charts.free], cuts, whole)
     way = lambda e, edge: bent.get(e) or (lambda x: body232.along(body, edge, x))
     true = {e: [body.points[edge.start], *(way(e, edge)(t/whole[e]) for t in cuts.get(e, ())), body.points[edge.end]]

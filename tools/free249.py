@@ -775,10 +775,11 @@ def crossing(rings, paths):
 
 class Charts(list):
     """(chart, loops) of each face, with every trace replaced by a curve. `along`: {edge: its points by the part of the way}, for
-    those that do not run as their plain data say, in equal steps of a line or an arc. `free`: faces that need `fill`."""
+    those that do not run as their plain data say, in equal steps of a line or an arc. `places`: the same in both charts.
+    `free`: faces that need `fill`."""
     def __init__(self, rows):
         super().__init__(rows)
-        self.along, self.free, self.even = {}, frozenset(), set()
+        self.along, self.free, self.even, self.places = {}, frozenset(), set(), {}
 
     def regular(self, e):
         """Does it run in equal steps, so that a line has no points between its ends?"""
@@ -805,8 +806,9 @@ def settle(body, charts):
         for (i, k, m), row in zip(places, made):
             out[i][1][k][m] = (*out[i][1][k][m][:2], *row)
         s, (c, a, b) = here[0].s, made[0]
-        if body.edges[e].arc is None:
+        if body.edges[e].arc is None and all(c.kind == LINE for c, _, _ in made):
             out.even.add(e)
+        out.places[e] = [lambda x, c=c, a=a, b=b: c.at(a+(b-a)*x) for c, a, b in made]
         out.along[e] = lambda x, s=s, c=c, a=a, b=b: s.at(*c.at(a+(b-a)*x))
     out.free = frozenset(i for i, (chart, loops) in enumerate(out) if chart.kind in (SPHERE, PATCH) or any(c.kind == JET or isinstance(body.edges[e].arc, Spline) for row in loops for e, _, c, _, _ in row))
     return out
@@ -1088,8 +1090,9 @@ def widest(chart, loops):
 
 # Triangles ----------------------------------------------------------------------------------------------
 
-def parts(at, sag):
-    """Where an edge is cut for the display, as parts of its way."""
+def parts(at, sag, charts=()):
+    """Where an edge is cut for the display, as parts of its way. `charts`: its places in the charts of its faces, which have to
+    follow their chords too. An edge can be straight in space and bent there."""
     out = []
 
     def between(a, p, b, q, depth):
@@ -1099,7 +1102,7 @@ def parts(at, sag):
         off = max(_beside(at(a+(b-a)*x), p, q) for x in (.25, .75))
         off = max(off, _beside(r, p, q))
         # A chord may lie off by the sag, and by no more than a turn of pi/8 gives.
-        if depth < 12 and (off > sag or off > .05*size) and size > 1e-4:
+        if depth < 12 and size > 1e-4 and (off > sag or off > .05*size or any(_beside(c(a+(b-a)*x), c(a), c(b)) > sag/2 for c in charts for x in (.25, .5, .75))):
             between(a, p, m, r, depth+1)
             out.append(m)
             between(m, r, b, q, depth+1)
@@ -1136,8 +1139,8 @@ def globe(chart, rim):
     x = body232.across(m)
     y, size = cross(m, x), 2*s.minor
 
-    def to(p):
-        n = body232.unit(add(p, s.origin, -1), 'direction')
+    def to(q):
+        n = body232.unit(add(q[2], s.origin, -1), 'direction')
         k = size/(1+dot(n, m))
         return k*dot(n, x), k*dot(n, y)
 
@@ -1149,15 +1152,50 @@ def globe(chart, rim):
     return to, back
 
 
+def fan(chart):
+    """The same for a wall that closes to a point at one side of its chart or at two: there the map is as narrow as the wall is."""
+    s, k = chart.s, chart.tips[0][0]
+    if any(t[0] != k for t in chart.tips):
+        return lambda q: q[:2], lambda a, b: (a, b)
+    shut = {t[1] for t in chart.tips}
+    if chart.kind == PATCH:
+        (lo, hi), (low, top) = s.domain[2*k:2*k+2], s.domain[2-2*k:4-2*k]
+    else:
+        lo, hi, low, top = 0., 1e7, 0., 0.
+    marks = [lo+(hi-lo)*i/48 for i in range(49)] if chart.kind == PATCH else [lo, hi]
+    wide = []
+    for t in marks:
+        beside = [low+(top-low)*x for x in (.1, .3, .5, .7, .9)]
+        size = fsum(sqrt(dot(d, d)) for d in (s.partials(*((t, x) if k == 0 else (x, t)))[1-k] for x in beside))/5
+        wide.append(0. if t in shut else max(size, 1e-6))
+    middle = (low+top)/2
+
+    def width(t):
+        i = min(max(bisect_right(marks, t)-1, 0), len(marks)-2)
+        return max(0., wide[i]+(wide[i+1]-wide[i])*(t-marks[i])/(marks[i+1]-marks[i]))
+
+    def to(q):
+        t, x = q[k], q[1-k]
+        x = (x-middle)*width(t)
+        return (t, x) if k == 0 else (x, t)
+
+    def back(a, b):
+        t, x = (a, b) if k == 0 else (b, a)
+        w = width(t)
+        x = middle+x/w if w > 1e-12 else middle
+        return (t, x) if k == 0 else (x, t)
+    return to, back
+
+
 def fill(chart, rim, sag, normal):
     """Triangles of a curved face, as corners (u, v, point). `rim`: [[(u, v, point)]] of each loop, without its last point.
 
     The outline is cut into triangles, and these are parted at the middle of a side until the surface lies within the sag."""
     from tools.display232 import ears, f32
     s, points, rings, back = chart.s, [], [], lambda u, v: (u, v)
-    if chart.kind == SPHERE:
-        to, back = globe(chart, rim)
-        rim = [[(*to(p), p) for _, _, p in ring] for ring in rim]
+    if chart.kind == SPHERE or chart.tips:
+        to, back = globe(chart, rim) if chart.kind == SPHERE else fan(chart)
+        rim = [[(*to(q), q[2]) for q in ring] for ring in rim]
     place = lambda m: s.at(*back(*m))
     for ring in rim:
         # A side of the chart that is one point gets more places, each with that point.
@@ -1196,7 +1234,7 @@ def fill(chart, rim, sag, normal):
             if (a, b) in fixed or (b, a) in fixed or (a, b) not in across or (b, a) not in across:
                 continue
             c, d = across[a, b], across[b, a]
-            if min(side(c, d, b), side(d, c, a)) <= 1e-12:
+            if min(side(c, d, b), side(d, c, a)) <= 1e-5*dist(points[c][:2], points[d][:2]):     # never into a triangle without height
                 continue
             if angle(c, a, b)+angle(d, a, b) < pi+1e-9:
                 continue
@@ -1230,18 +1268,20 @@ def fill(chart, rim, sag, normal):
         m = tuple(fsum(points[i][k] for i in t)/3 for k in (0, 1))
         n = cross(add(p[1], p[0], -1), add(p[2], p[0], -1))
         size = sqrt(dot(n, n))
-        if size < 1e-9*max(sizes)**2:
+        if size < 1e-3*max(sizes):              # no higher than a micrometre: points of one straight rim, which lean as they like
             return False
         if abs(dot(add(place(m), p[0], -1), n))/size > sag:
             return True
-        # Beside a chord of the rim, which lies off by as much as the sag, a small one may lean. It may not fall over: three
-        # points of a rim that is hardly bent in the surface lie in a plane across it.
         sign = -1 if chart.flip else 1
-        low = size/max(sizes) < 3*sag
-        return (not low or max(sizes) > 4*sag) and any(sign*dot(n, way(i)) < (.3 if low else .85)*size for i in t)
+        if size/max(sizes) < 3*sag:
+            # Beside a chord of the rim, which lies off by as much, a low one may lean. But three points of a rim that is
+            # hardly bent in the surface lie in a plane across it. There a point between the two outer ones helps.
+            return sum(e in fixed for e in zip(t, (*t[1:], t[0]))) == 2 and any(sign*dot(n, way(i)) < .3*size for i in t)
+        return max(sizes) > 4*sag and any(sign*dot(n, way(i)) < .85*size for i in t)
+
     def split(t):
         a, b, c = t
-        need(len(points) < 40000, 'a face with too many triangles')
+        need(len(points) < 12000, 'a face with too many triangles')
         sides = [e for e in ((a, b), (b, c), (c, a)) if e not in fixed and e[::-1] in across]
         n = len(points)
         if sides:
