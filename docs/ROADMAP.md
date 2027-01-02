@@ -7,7 +7,7 @@
 | Route | Current measurement | Next decision |
 |---|---|---|
 | M4 · Existing inputs | [H-165](https://github.com/MLYengineering/catre/blob/915f2e48538c06690d11e5418ee47e97d1f21e37/formats/h165.md) verified 1,067 corrected edits on 394 inputs, including 620 on R19. | Check a native input through transport, Update and a further edit. The public survey is offline. |
-| M5 · Construction | [A19](../formats/h242.md) combines six straight sides, eleven Holes and five slots. | [Test one allocation scheme across complete parts](#next-offline-build). |
+| M5 · Construction | [A20](../formats/h252.md) retains two Hole edits through a fresh STEP reconstruction. | [Test the same physical selections across placements](#next-offline-build). |
 | M6 · Regeneration | On A19, swapping diagonal slot pairs preserves volume, centroid and bounds. The two cuts differ by 84.111288 mm³ each way. | Check both rims and each center after native Update, save and fresh reopen. |
 
 The SDK and broader release goals remain [M7 and M8](SDK-PLAN.md#milestones).
@@ -83,19 +83,25 @@ diameters, unchanged centers and 244,649.413 mm³. Record any warning.
 
 ## Next offline build
 
-Use the [H-221](../state/h221.json) A20 Open Rail gantry plate to test
-one allocator for both slotted and unslotted stock. Its rounded Pad
-has thirteen through Holes. The old seven-Hole layout and the new
-slotted polygon layout reserve different ID ranges. Compute disjoint
-ranges from the requested operations and their private sketches before
-emitting any row. Keep existing documents readable and reversible.
+Take the two A20 picks through rotated and translated copies of the
+same STEP solid. Resolve each target by its center, axis and boundary
+in the source frame, with the transformation held outside the writer.
+Reopen the export and repeat the edit. Also test a symmetric synthetic
+plate where several mappings fit. Require an explicit ambiguity there.
+Stop at the first silently exchanged Hole, extra driver change or
+unexplained material difference. Report placements separately from
+distinct designs.
 
-Require 14 stored stages on A20. Edit a middle diameter and the last
-diameter separately from the CATPart. Compare each against a fresh
-plug and recut on the STEP source. Exchange two equal-diameter picks
-as the negative control. Reject any shared private row, lost pick,
-changed prefix or nonempty material difference. Recheck A19, A18 and
-A27 with the same commands before admitting a larger design.
+### Completed offline · two successive edits on a gantry plate
+
+[H-252](../formats/h252.md) reaches **19 of 61** targeted STEP designs.
+The shared allocation covers slotted and unslotted stock. A20 passed
+the [earlier gate](https://github.com/MLYengineering/catre/blob/813471c4b2fe8bb91ad40dc086eebc2539930495/docs/ROADMAP.md#next-offline-build)
+and a further reconstruction. All 36 exposed values returned after STEP
+exchange. An edit on that new file restored only the first Hole.
+The wrong selection preserved volume and failed both directed cuts.
+A19, A18 and A27 reproduced their recorded measurements. Native testing
+is still required.
 
 ### Completed offline · a middle cut on a NEMA 23 stand-off
 

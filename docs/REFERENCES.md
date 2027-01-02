@@ -446,6 +446,13 @@ and [repository commits and notice locations](../state/h221.json).
 Repository notices describe the sources. They do not establish the
 licence of every contributed file. No model or derivative is included.
 
+[H-252](../formats/h252.md) uses the A20 Open Rail gantry plate from
+the same H-221 manifest and repository revision as A19. The six states
+share one STEP input. Only measurements and unrelated synthetic test
+geometry are supplied. cadmpeg 1fed334 checked Hole selections and
+catpart-parser 231d154 checked the display separately. Neither reader
+establishes native regeneration.
+
 [H-238](../formats/h238.md) uses A27 and A18 from
 [M3-CRETE at ef5c895](https://github.com/sunnYday-technologies/M3-CRETE/tree/ef5c8958902a5ce5ad09cc918b29d2d7a641da43)
 under the same repository notice. [H-242](../formats/h242.md) uses A19

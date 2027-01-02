@@ -17,7 +17,7 @@ def main():
     step.add_argument('out', help='new .CATPart path')
     shape = step.add_mutually_exclusive_group()
     shape.add_argument('--normalize', action='store_true', help='fit a rigid plate frame and report its inverse')
-    shape.add_argument('--rounded', action='store_true', help='fit a four-corner Pad and 1–7 through Holes')
+    shape.add_argument('--rounded', action='store_true', help='fit a four-corner Pad and 1–13 through Holes')
     shape.add_argument('--slots', action='store_true', help='fit 1–5 through slots after up to 7 Holes on rectangles or 11 on sharp polygons')
     shape.add_argument('--polygon', action='store_true', help='fit a convex 5–8 sided Pad and 1–7 through Holes')
     step.add_argument('--tangencies', action='store_true', help='add eight line–arc constraints with --rounded')

@@ -127,9 +127,10 @@ def _rows(block, plan, base, root, reserve):
 
 def compose(block, *, identity, plan):
     groups, words, base, root = rounded_spec._start(block, identity, plan, long_series=True)
-    # Hole 7 starts at base+453, the first extended sketch ID in the short layout.
-    objects, links = _rows(block, plan, base, root, 500 if len(groups) > 4 else 400)
-    return rounded_spec._finish(block, groups, words, base, root, objects, links)
+    from . import section_ids
+    allocation = section_ids.allocate(len(groups), polygon=True)
+    objects, links = _rows(block, plan, base, root, allocation.outline)
+    return rounded_spec._finish(block, groups, words, base, root, objects, links, allocation)
 
 
 def _verify_outline(spec, path, part, checks, ranks):

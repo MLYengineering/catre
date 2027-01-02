@@ -7,7 +7,8 @@ from tools.sketch_links94 import _Sketches, UNSUPPORTED
 from .bore56 import PLANE, data_packet
 from .centering import attrs
 from .check_document import read_regions
-from .feature_groups import MAX_THROUGH, read_chain
+from .feature_groups import read_chain
+from .mixed_geometry import MAX_ROUNDED_HOLES
 from .lineage import serial_fields
 from .scope import need
 from .spec_stream import ref
@@ -158,9 +159,9 @@ def check(raw, plan, wire):
     """Check R21 sketch and through Hole bindings against decoded CGM cut order."""
     try:
         book = _Rounded(read_regions(raw))
-        groups, window = read_chain(book.data)
-        need(window is None and 1 <= len(groups) == len(plan.bores) <= MAX_THROUGH,
-             'expected one to seven through Holes')
+        groups, window = read_chain(book.data, max_through=MAX_ROUNDED_HOLES)
+        need(window is None and 1 <= len(groups) == len(plan.bores) <= MAX_ROUNDED_HOLES,
+             'expected one to thirteen through Holes')
         for (number, bore), ref_bore in zip(groups, plan.bores, strict=True):
             need(type(bore) is Through and ref_bore.axis == 2 and ref_bore.span is None and
                  (bore.x, bore.y, bore.diameter) == (*ref_bore.center, ref_bore.diameter),

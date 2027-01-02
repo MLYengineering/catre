@@ -1,4 +1,4 @@
-"""Opt-in R21 Pad with four tangent corners and one to seven positioned through Holes.
+"""Opt-in R21 Pad with four tangent corners and one to thirteen positioned through Holes.
 
 A CATPart carries its own local geometry. No STEP file or dimension sidecar is
 needed to inspect or edit. The writer regenerates the tangent transitions.
@@ -13,14 +13,14 @@ from struct import error as StructError, unpack
 from time import time
 
 from . import body_modes, cgm_check, display, q2, radius, rounded_check, rounded_history
-from . import rounded_spec, section_cgm, section_display, section_result, section_wire, structure_check
+from . import rounded_spec, section_cgm, section_display, section_ids, section_result, section_wire, structure_check
 from .check_document import read_regions
 from .document import project
+from .feature_groups import MAX_THROUGH
 from .k59_measure import single
 from .lineage import confirmed
 from .machining import Plan
 from .mounting_io import MAX_BYTES
-from .feature_groups import MAX_THROUGH
 from .product import Identity
 from .scope import need
 from .section_profile import Corner
@@ -28,14 +28,13 @@ from .spec_stream import parse
 
 
 def _render(plan, identity, *, tangencies=False, constrain_outline=False):
-    block = section_cgm._stock(plan)
-    need(1 <= len(plan.bores) <= MAX_THROUGH, 'expected one to seven through Holes')
-    journal = section_cgm.journal(plan)
-    counter = 146+60*(len(plan.bores)-1)
+    block = section_cgm._stock(plan, rounded_stock=True)
+    allocation = section_ids.allocate(len(plan.bores))
+    journal = section_cgm.journal(plan, rounded_stock=True)
     entries = project(identity, 'M5_11.CATPart', block, check=parse,
                       make=partial(rounded_spec.compose, plan=plan, tangencies=tangencies or constrain_outline,
-                                   constrain_outline=constrain_outline),
-                      product_id=identity.line_id+counter)
+                                   constrain_outline=constrain_outline, allocation=allocation),
+                      product_id=identity.line_id+allocation.product)
     raw = q2.pack_result(identity, entries, journal, mode_builder=body_modes.modes,
                          graph_builder=lambda cg, spec, a: rounded_history.history(cg, spec, a, journal))
     return display.with_display(raw, variant='rounded')
@@ -45,7 +44,7 @@ def dimensions(plan, *, constrain_outline=False):
     """Use the neutral plan's stable radius and bore names, plus signed-side offsets."""
     values = {'pad.height': plan.length, **plan.drivers()}
     if constrain_outline:
-        stock = section_cgm._stock(plan)
+        stock = section_cgm._stock(plan, rounded_stock=True)
         values.update({'pad.width': stock.width, 'pad.length': stock.depth})
     for i, bore in enumerate(plan.bores, 1):
         for axis, value in zip('xy', bore.center, strict=True):
@@ -99,6 +98,8 @@ def _read(raw, regions):
     if len(plan.bores) > 4:
         bores = sorted(list(map(single, (*b.center, b.diameter))) for b in plan.bores)
         need(mesh['bores'] == bores, 'stale long-series display geometry')
+    if len(plan.bores) > MAX_THROUGH:
+        section_display.check_material(plan, mesh)
     structure = structure_check.check(raw)
     need(structure['operations'] == [c.kind for c in chain], 'feature order')
     editable = dimensions(plan, constrain_outline='outline_constraints' in profile)

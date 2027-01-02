@@ -366,6 +366,13 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-252](../formats/h252.md) · Offline candidate. Reopened A20 keeps two
+successive Hole edits. After a STEP export and fresh inference, restoring
+only the middle diameter reproduces the last-only recut. Swapping the
+two targets preserves volume but moves 12.723450 mm³ each way. All
+84 stored stages agree across six states of one input. Native testing
+remains open.
+
 [H-242](../formats/h242.md) · The A19 reduction stand-off combines a
 six-line Pad with eleven Holes and five through Pockets. All 85 stored
 results across five states and all five placed exports match separate

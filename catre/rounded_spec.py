@@ -1,7 +1,7 @@
 """H-184. Bind the eight-edge Pad, four driving radii and positioned through Holes."""
 from dataclasses import replace
 
-from . import feature_groups, radius, section_profile
+from . import feature_groups, radius, section_ids, section_profile
 from .construct import constraint_fields, frame, integer, offset_fields, radius_fields, scalar, u32, vocabulary
 from .foundation import PREFIX, compact, fields, obj, prefix, stamp
 from .hole_fields import WORDS
@@ -100,17 +100,22 @@ def _start(block, identity, plan, extra=(), *, long_series=False, allow_empty=Fa
 
 
 def compose(block, *, identity, plan, tangencies=False, constrain_outline=False,
-            extra=(), allow_empty=False):
+            extra=(), allow_empty=False, allocation=None):
     from . import rounded_sketch
 
+    limit = feature_groups.MAX_THROUGH
+    if allocation is not None:
+        limit = len(plan.bores)
+        need(allocation == section_ids.allocate(limit, len(allocation.slots)), 'wrong rounded allocation')
     groups, words, base, root = _start(block, identity, plan, extra, long_series=True,
-                                            allow_empty=allow_empty)
+                                      allow_empty=allow_empty, max_through=limit)
     dimensions = [(74+4*i, base.ident+71+4*i) for i in range(4)]
     tangents = ()
     if tangencies:
         # Resolve the actual point ties and line/arc operands before adding
         # the new rows. Only the specification is built twice.
-        draft = compose(block, identity=identity, plan=plan, extra=extra, allow_empty=allow_empty)
+        draft = compose(block, identity=identity, plan=plan, extra=extra, allow_empty=allow_empty,
+                        allocation=allocation)
         tangents = tuple(rounded_sketch.tangent_rows(draft, base))
     drivers = rounded_sketch.outline_drivers(block, plan.section) if constrain_outline else ()
     profile, relations = rounded_sketch.rows(block, base, plan.section, constraints=dimensions,
@@ -128,25 +133,27 @@ def compose(block, *, identity, plan, tangencies=False, constrain_outline=False,
         links.append(link)
 
     _outline(base, objects, links, drivers)
-    return _finish(block, groups, words, base, root, objects, links)
+    return _finish(block, groups, words, base, root, objects, links, allocation)
 
 
-def _through(block, groups, words, base, root, objects, links):
+def _through(block, groups, words, base, root, objects, links, allocation):
     """Append positioned Holes. Further operations may follow before binding the body."""
     previous = (25, base.ident+48)
     members = [(15, base.ident+39), previous]
     private = []
-    for number, bore in groups:
+    for (number, bore), ident in zip(groups, allocation.holes, strict=True):
         index = number-1
         previous, hidden = feature_groups._hole(objects, links, words, base, root, block, bore,
-                                                previous, base.ident+140+60*index, True, index)
+                                                previous, base.ident+ident, True, index)
         members.append(previous)
         private.extend(hidden)
     return members, private
 
 
-def _finish(block, groups, words, base, root, objects, links):
-    members, private = _through(block, groups, words, base, root, objects, links)
+def _finish(block, groups, words, base, root, objects, links, allocation=None):
+    if allocation is None:
+        allocation = section_ids.allocate(len(groups))
+    members, private = _through(block, groups, words, base, root, objects, links, allocation)
     root = replace(root, feature_count=1+len(groups), current_index=len(members)-1, result=members[-1][1]+1)
     objects[:14] = prefix(base, root).values()
     links[:14] = references(base, root, members)[:14]
@@ -154,6 +161,7 @@ def _finish(block, groups, words, base, root, objects, links):
     payload = assemble(frame(4, b''.join(objects)+b'\xde')+frame(8, b''.join(links))+dictionary(words))
     payload = hide_sketches(payload, private)
     if len(groups) > 4:
-        recovered, window = feature_groups._check_bindings(payload, members, positioned=True)
+        recovered, window = feature_groups._check_bindings(
+            payload, members, positioned=True, max_through=len(allocation.holes))
         need(recovered == groups and window is None, 'long Hole series binding')
     return payload

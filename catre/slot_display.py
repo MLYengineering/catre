@@ -48,10 +48,10 @@ def _slots(ends, edges):
     return sorted(result)
 
 
-def _material(plan, bounds):
+def _material(plan, bounds, *, min_steps=8):
     """Predict chordal material without using a triangle, CGM or display point."""
     def delta(radius):
-        return pi/steps_for_sag(radius, SAG)
+        return pi/max(min_steps, steps_for_sag(radius, SAG))
 
     def disc(radius):
         angle = delta(radius)

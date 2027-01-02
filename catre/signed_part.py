@@ -12,7 +12,7 @@ from struct import error as StructError, unpack
 from time import time
 
 from . import body_modes, cgm_check, display, feature_groups, history218, machining, q2, section_cgm
-from . import section_display, section_result, section_wire, signed_spec, structure_check
+from . import section_display, section_ids, section_result, section_wire, signed_spec, structure_check
 from .check_document import read_regions
 from .document import project
 from .k59_measure import single
@@ -36,9 +36,10 @@ def _render(plan, identity, *, polygon=False):
     else:
         compose = signed_spec.compose
         block = section_cgm._stock(plan, signed=True)
+    product = section_ids.allocate(len(plan.bores), polygon=True).product if polygon else 800
     journal = section_cgm.journal(plan)
     entries = project(identity, 'Section.CATPart', block, check=parse,
-                      make=partial(compose, plan=plan), product_id=identity.line_id+800)
+                      make=partial(compose, plan=plan), product_id=identity.line_id+product)
     part = q2.pack_result(identity, entries, journal, mode_builder=body_modes.modes,
                           graph_builder=lambda cg, spec, a: history218.history(cg, spec, a, journal, polygon=polygon))
     return display.with_display(part, variant='rounded')
