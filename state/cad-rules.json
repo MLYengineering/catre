@@ -517,18 +517,6 @@
    "source": "h199"
   },
   {
-   "id": "chamfer-corner",
-   "operation": "chamfer",
-   "field": "the corner where three chamfered edges meet",
-   "reads": "the chamfers run on until they meet in a point. A modeller that rounds all edges at once may cut the corner off with a small flat face, which takes c^3/12 more at a right-angled corner",
-   "writes": "nothing to write. Build the edges one after the other",
-   "level": "lead",
-   "designs": 1,
-   "producers": 1,
-   "against": 0,
-   "source": "h199"
-  },
-  {
    "id": "chamfer-face",
    "operation": "chamfer",
    "field": "ReferenceFace on all edges of a face",
@@ -547,7 +535,7 @@
    "id": "chamfer-corner",
    "operation": "chamfer",
    "field": "three even chamfers at a square corner",
-   "reads": "they run on to a point half the length from each face. Open CASCADE puts a flat triangle there",
+   "reads": "they run on to a point half the length from each face. Open CASCADE puts a flat triangle there, which takes c^3/12 more. One edge after the other it gives the point",
    "writes": "nothing to write, the modeller differs",
    "level": "lead",
    "designs": 3,
