@@ -126,6 +126,15 @@ class OracleTests(unittest.TestCase):
                 oracle.unique(candidates, 'ambiguous')
 
 
+def is_four_corner_loop(edges):
+    neighbors = {}
+    for a, b in edges:
+        neighbors.setdefault(a, set()).add(b)
+        neighbors.setdefault(b, set()).add(a)
+    # Four vertices with two distinct neighbors each must form one cycle.
+    return len(edges) == len(neighbors) == 4 and all(len(ns) == 2 for ns in neighbors.values())
+
+
 class DiffTests(unittest.TestCase):
     data = oracle.REFERENCE.read_bytes()
 
@@ -160,6 +169,15 @@ class DiffTests(unittest.TestCase):
         r = compare(self.data, oracle.REFERENCE.with_name('K5_7.CATPart').read_bytes())
         self.assertEqual(r['differences']['Pad']['2DLine.2'][0],['2DPoint.3','2DPoint.4'])
         self.assertEqual(r['differences']['Pad']['2DLine.2'][1],['2DPoint.2','2DPoint.3'])
+        for feature in ('Pad', 'Pocket'):
+            with self.subTest(feature=feature):
+                observed = r['control'][feature]['observed']
+                edges = [pair for name, pair in observed.items() if name.startswith('2DLine.')]
+                self.assertTrue(is_four_corner_loop(edges), edges)
+
+    def test_four_corner_loop(self):
+        self.assertTrue(is_four_corner_loop([('C', 'B'), ('A', 'D'), ('A', 'B'), ('D', 'C')]))
+        self.assertFalse(is_four_corner_loop([('A', 'B'), ('B', 'A'), ('C', 'D'), ('D', 'C')]))
 
     def test_truncated(self):
         with self.assertRaises(ValueError):
