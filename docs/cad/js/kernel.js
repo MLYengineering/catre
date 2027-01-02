@@ -792,7 +792,8 @@ export class Kernel {
           for (const [, e] of all) if (f.variable) op.Add((f.flip ? r2 : r) - less, (f.flip ? r : r2) - less, edges[e]); else op.Add(r - less, edges[e]);
           return op;
         }, 'the radius does not fit on these edges');
-        const made = this.parted(b, picked, (u, all) => this.dressed(fit(u, all), u, all.map(([, e]) => e), f.id), () => note({ mixed: true }), k => f.variable ? null : this.rim(b, k, r, r, true, f.id));
+        const doubt = () => note({ mixed: true }), make = () => this.parted(b, picked, (u, all) => this.dressed(fit(u, all), u, all.map(([, e]) => e), f.id), doubt, k => f.variable ? null : this.rim(b, k, r, r, true, f.id), f.variable ? null : { round: true, a: r, b: r }, f.id);
+        let made = f.variable ? make() : this.weighedUp(b, picked, make, r, r, true, f.id, doubt); if (!f.variable) made = this.runOn(b, picked, made, r, f.id);
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.worn = { ...state.worn, [f.id]: { kind: 'fillet', edges: picked.map(k => t.edgeInfo[k]), size: r, two: r2 } };
         state.body = made;
@@ -831,7 +832,10 @@ export class Kernel {
         const cut = (u, all, other) => { const q = this.topology(u), full = all.map(([k, e]) => { const i = q.sides[e].find(i => (u.names[i] === b.names[on(k)]) !== !!(other && square(k))); if (i === undefined) throw new Error('a face is gone'); return [k, e, i]; }); return this.dressed(fit(u, full), u, all.map(([, e]) => e), f.id); };
         // With two equal lengths either face can be named first, and the modeller does not always manage both ways.
         const either = Math.abs(one - two) < 1e-9 && picked.some(square), laid = k => (t.faceInfo[on(k)].kind === 'plane') !== !!f.flip, begun = ways => this.parted(b, picked, ways, () => note({ mixed: true }), k => square(k) ? this.rim(b, k, laid(k) ? one : two, laid(k) ? two : one, false, f.id) : null);
-        let made; try { made = begun(cut); } catch (e) { if (!either) throw e; try { made = begun((u, all) => cut(u, all, true)); } catch { throw e; } }
+        const model = () => { try { return begun(cut); } catch (e) { if (!either) throw e; try { return begun((u, all) => cut(u, all, true)); } catch { throw e; } } };
+        // The legs of an edge, the first length on its face. With an angle the other one follows from where the two faces lean.
+        const legs = (k, { faces: [p], bend }) => { const first = t.sides[k].includes(rim) ? rim : lead.get(k) ?? p, [q, r] = t.sides[k].map(i => this.outward(t, i, k)), turn = Math.PI - Math.acos(Math.max(-1, Math.min(1, dot(q, r)))), other = angle === null || square(k) ? two : one * Math.sin(angle) / Math.sin(turn + angle); void bend; return (first === p) !== !!f.flip ? [one, other] : [other, one]; };
+        const made = this.weighedUp(b, picked, model, legs, null, false, f.id, () => note({ mixed: true }));
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], laid: f.flip ? [two, one] : [one, two], pairs: faced, firsts: picked.map((k, i) => faced[i]?.[0] === b.names[on(k)] ? 0 : 1), ...(skew ? { skew } : {}), wholes: this.wholes(b, f.edges) });
         state.worn = { ...state.worn, [f.id]: { kind: 'chamfer', edges: picked.map(k => t.edgeInfo[k]), size: one, two: skew && angle !== null ? NaN : two } };
         state.body = this.pointed(b, picked, made, (u, k, e) => cut(u, [[k, e]]));
@@ -1061,8 +1065,129 @@ export class Kernel {
     this.exact = true; try { return this.parts(...all); } catch { /* then with less */ } finally { this.exact = false; }
     return this.parts(...all);
   }
-  parts(body, picked, cut, mixed = () => {}, ring = null) {
+  // Whether an edge lies in a hollow (1) or stands out (-1), by where its faces lead from it. 0 where they go on smoothly.
+  bend(body, k) {
+    const t = this.topology(body), e = t.edgeInfo[k], [i, j] = t.sides[k]; if (j === undefined) return 0; const [p, q] = [i, j].map(f => this.outward(t, f, k)); if (!p || !q) return 0;
+    const c = new this.oc.BRepAdaptor_Curve(t.edges[k]), o = new this.oc.gp_Pnt(), d = new this.oc.gp_Vec(); c.D1((c.FirstParameter() + c.LastParameter()) / 2, o, d); const way = unit(cross(p, [d.X(), d.Y(), d.Z()])), far = Math.min(1e-2, e.length * 1e-2), on = w => this.gap(new this.oc.BRepBuilderAPI_MakeVertex(this.pnt(add(e.at, mul(w, far)))).Vertex(), t.faces[i]), into = on(way) < on(mul(way, -1)) ? way : mul(way, -1), v = dot(into, q); return Math.abs(v) < 1e-6 ? 0 : v > 0 ? 1 : -1;
+  }
+  // The section of a round or chamfer at a place `o` of an edge that runs along d, as the corners of its outline: o, a place on the first face, one on the
+  // second, and the middle of the arc between both. At an edge that stands out it lies in the material, in a hollow beside it. Flat traces only.
+  section(o, d, n, m, bend, a, b, round) {
+    const leg = (q, other) => { const w = unit(cross(q, d)); return dot(w, other) * bend > 0 ? w : mul(w, -1); }, u = leg(n, m), v = leg(m, n), w = Math.acos(Math.max(-1, Math.min(1, dot(n, m)))), far = round ? a * Math.tan(w / 2) : 0, A = add(o, mul(u, round ? far : a)), B = add(o, mul(v, round ? far : b));
+    if (!round) return { P: [o, A, B], area: a * b * Math.sin(w) / 2, heavy: mul(add(mul(u, a), mul(v, b)), 1 / 3) };
+    const c = add(A, mul(n, bend * a)), g = unit(sub(o, c)), half = w / 2, kite = a * a * Math.tan(half), fan = a * a * half, gap = a / Math.cos(half), area = kite - fan;
+    // The middle of weight: that of the kite between o, both places and the centre, less that of the fan about the centre.
+    const kiteAt = gap * (1 + Math.cos(half) ** 2) / 3, fanAt = 2 * a * Math.sin(half) / (3 * half), at = (kite * kiteAt - fan * fanAt) / area; return { P: [o, A, B], mid: add(c, mul(g, a)), area, heavy: sub(add(c, mul(g, at)), o) };
+  }
+  // The faces beside an edge where a section can be drawn: two flat ones at a straight edge, or a flat one and a round wall about the same axis at an arc.
+  plainEdge(body, k) {
+    const t = this.topology(body), e = t.edgeInfo[k], [i, j] = t.sides[k], bend = j === undefined ? 0 : this.bend(body, k); if (!bend) return null; const f = [i, j].map(q => t.faceInfo[q]);
+    if (e.kind === 'line') return f.every(q => q.kind === 'plane') ? { e, bend, faces: [i, j] } : null;
+    if (e.kind !== 'circle') return null; const q = f.findIndex(x => x.kind === 'plane' && Math.abs(Math.abs(dot(x.n, e.d)) - 1) < 1e-9); return q >= 0 && f[1 - q].kind === 'cylinder' ? { e, bend, faces: q ? [j, i] : [i, j] } : null;
+  }
+  // `a` and `b` are the two legs on the first and the second of these faces, or `a` is a function that gives them for an edge.
+  sectionAt(body, k, q, o, a, b, round) { if (typeof a === 'function') [a, b] = a(k, q); const t = this.topology(body), [i, j] = q.faces, n = t.faceInfo[i].n, r = q.e.kind === 'circle' ? unit(sub(o, q.e.c)) : null, m = r ? mul(r, t.faceInfo[j].hollow ? -1 : 1) : t.faceInfo[j].n; return this.section(o, r ? unit(cross(q.e.d, r)) : q.e.d, n, m, q.bend, a, b, round); }
+  // What a round or chamfer takes (less than nothing) or adds by the lengths of its edges, and how far the corners between them can change that. NaN where a section is not plain.
+  worth(body, picked, a, b, round) {
+    let sum = 0, play = 0; for (const k of picked) { const q = this.plainEdge(body, k); if (!q) return { sum: NaN, play }; const { area, heavy } = this.sectionAt(body, k, q, q.e.at, a, b, round), part = area * q.e.length * (q.e.kind === 'circle' ? 1 + dot(heavy, unit(sub(q.e.at, q.e.c))) / q.e.r : 1); sum += q.bend * part; play += .02 * part + (q.e.full ? 0 : 1.2 * area * Math.sqrt(2 * area)); }
+    return { sum, play };
+  }
+  // The edges that go on smoothly from the picked ones belong to them.
+  chained(body, picked) {
+    const t = this.topology(body), ix = this.index(t.edges), out = new Set(picked); for (const k of picked) try { const op = new this.oc.BRepFilletAPI_MakeFillet(body.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational); op.Add(1e-3, t.edges[k]); for (let c = 1; c <= op.NbContours(); c++) for (let n = 1; n <= op.NbEdges(c); n++) { const i = ix.of(op.Edge(c, n)); if (i >= 0) out.add(i); } } catch { /* it stands alone */ } ix.free(); return [...out];
+  }
+  // Rounds and chamfers made by hand: the section goes along each edge, and where the edge ends it runs on as far as the face there, carried on. So CATIA ends
+  // them (Corpus, designs 277 and 183, both to the last digit it stores). null where an edge is not plain, or where three rounds meet in a corner.
+  drawnAlong(body, picked, a, b, round, id) {
+    picked = this.chained(body, picked); const t = this.topology(body), near = (p, q) => dist(p, q) < 1e-5, far = this.reach(this.box(body.shape)), size = typeof a === 'function' ? Math.max(...picked.flatMap(k => { const q = this.plainEdge(body, k); return q ? a(k, q) : [0]; })) : Math.max(a, b), cuts = [], adds = [], on = [], plain = new Map(picked.map(k => [k, this.plainEdge(body, k)])); if ([...plain.values()].includes(null)) return null;
+    const way = (k, p) => { const { e } = plain.get(k); return e.kind === 'line' ? e.d : unit(cross(e.d, sub(p, e.c))); }, tips = k => t.edgeInfo[k].full ? [] : [t.edgeInfo[k].p1, t.edgeInfo[k].p2], name = k => `${id}:(${this.edgeNames(body, k).join('|')})`;
+    const face = ({ P, mid }) => { const W = new this.oc.BRepBuilderAPI_MakeWire(), line = (p, q) => W.Add(new this.oc.BRepBuilderAPI_MakeEdge(this.pnt(p), this.pnt(q)).Edge()); line(P[0], P[1]); if (mid) W.Add(new this.oc.BRepBuilderAPI_MakeEdge(new this.oc.GC_MakeArcOfCircle(this.pnt(P[1]), this.pnt(mid), this.pnt(P[2])).Value()).Edge()); else line(P[1], P[2]); line(P[2], P[0]); return new this.oc.BRepBuilderAPI_MakeFace(W.Wire(), true).Face(); };
+    const named = (shape, k) => { const s = this.volume(shape) < 0 ? shape.Reversed() : shape; return { shape: s, names: this.faces(s).map(() => name(k)) }; };
+    for (const k of picked) {
+      const q = plain.get(k), { e, bend } = q, to = bend < 0 ? cuts : adds, at = p => face(this.sectionAt(body, k, q, p, a, b, round)), turned = (p, angle) => new this.oc.BRepPrimAPI_MakeRevol(at(p), new this.oc.gp_Ax1(this.pnt(e.c), this.dir(mul(e.d, Math.sign(angle) || 1))), Math.abs(angle), false).Shape();
+      // Both legs have to end on their faces, or behind a wall that ends the edge. Else the size is too large.
+      const walls = [...new Set(t.sides.flatMap((r, j) => tips(k).some(p => tips(j).some(x => near(p, x))) ? r : []))].filter(i => !q.faces.includes(i)).map(i => t.faceInfo[i]).filter(g => g.kind === 'plane'), behind = p => walls.some(g => dot(sub(p, g.at), g.n) * dot(sub(e.at, g.at), g.n) < 0);
+      const mid = this.sectionAt(body, k, q, e.at, a, b, round); if (![0, 1].every(i => behind(mid.P[i + 1]) || this.gap(new this.oc.BRepBuilderAPI_MakeVertex(this.pnt(mid.P[i + 1])).Vertex(), t.faces[q.faces[i]]) < 1e-5)) return null;
+      if (e.full) { to.push(named(new this.oc.BRepPrimAPI_MakeRevol(at(e.p1), new this.oc.gp_Ax1(this.pnt(e.c), this.dir(e.d)), false).Shape(), k)); continue; }
+      // From the first end to the second, through the middle.
+      let span = null; if (e.kind === 'circle') { const g = unit(sub(e.p1, e.c)), x = Math.atan2(dot(cross(g, sub(e.at, e.c)), e.d), dot(g, sub(e.at, e.c))); span = Math.sign(x) * e.length / e.r; }
+      to.push(named(e.kind === 'line' ? new this.oc.BRepPrimAPI_MakePrism(at(e.p1), this.vec(sub(e.p2, e.p1)), false, true).Shape() : turned(e.p1, span), k));
+      for (const [n, p] of tips(k).entries()) {
+        if (picked.some(j => j !== k && tips(j).some(r => near(p, r)) && Math.abs(Math.abs(dot(way(k, p), way(j, p))) - 1) < 1e-6)) continue;
+        if (round && new Set(picked.filter(j => tips(j).some(r => near(p, r)))).size > 2) return null;
+        // What lies beyond the end, as far as every other face there allows, and only what hangs together with the section at the end.
+        const out = mul(way(k, p), Math.sign(dot(way(k, p), sub(p, e.at))) || 1), ends = [...new Set(t.sides.flatMap((r, j) => tips(j).some(x => near(p, x)) ? r : []))].filter(i => !q.faces.includes(i) && !picked.some(j => j !== k && tips(j).some(x => near(p, x)) && t.sides[j].includes(i)));
+        const free = () => named(e.kind === 'line' ? new this.oc.BRepPrimAPI_MakePrism(at(p), this.vec(mul(out, 3 * size)), false, true).Shape() : turned(p, (n ? 1 : -1) * Math.sign(span) * Math.min(3 * size / e.r, 1)), k);
+        // Two that meet in a corner run on until they cut: what lies within both belongs to it. At a corner that stands out nothing of the part is there.
+        const beyond = free(); for (const o of on) if (near(o.p, p) && o.to === to) { const both = this.met('Common', beyond, o.tool, id); if (both) to.push(...this.pieces(both)); } on.push({ p, to, tool: beyond });
+        const flush = ends.every(i => t.faceInfo[i].kind === 'plane' && Math.abs(Math.abs(dot(t.faceInfo[i].n, out)) - 1) < 1e-9); if (flush) continue;
+        let more = beyond, cutBack = null;
+        for (const i of ends) {
+          const g = t.faceInfo[i]; let keep; if (g.kind === 'plane') { const side = dot(sub(e.at, g.at), g.n); if (Math.abs(side) < 1e-6) continue; keep = { shape: this.beyond(g.at, mul(g.n, Math.sign(side)), far), names: [] }; keep.names = this.faces(keep.shape).map(() => `${id}:end`); more = more && this.met('Common', more, keep, id); cutBack = [...(cutBack || []), ['Common', keep]]; }
+          else return null;
+        }
+        // The face at the end can also lean over the edge. Then the piece over the edge itself is cut there as well.
+        for (const [kind, keep] of cutBack || []) { const own = to.at(-1).own === false ? null : to.findLast(x => x.names[0] === name(k)); const less = own && this.met(kind, own, keep, id); if (less && this.bulk(less, true) < this.bulk(own, true) * (1 - 1e-9)) to[to.indexOf(own)] = less; }
+        if (more) for (const piece of this.pieces(more)) if (this.topology(piece).faceInfo.some(g => g.kind === 'plane' && Math.abs(Math.abs(dot(g.n, out)) - 1) < 1e-7 && Math.abs(dot(sub(g.at, p), out)) < 1e-6 && g.area > 1e-9)) to.push(piece);
+      }
+    }
+    if (cuts.length && adds.length) return null;
+    // Two that do not touch may not run into each other.
+    const all = [...cuts, ...adds], rows = picked.map(k => ({ k, own: all.filter(x => x.names[0] === name(k)) })); for (const [i, r] of rows.entries()) for (const o of rows.slice(i + 1)) if (!tips(r.k).some(p => tips(o.k).some(x => near(p, x)))) for (const x of r.own) for (const y of o.own) { const [[p, q], [u, v]] = [x, y].map(z => this.box(z.shape)); if (p.every((c, n) => c < v[n] - 1e-6 && u[n] < q[n] - 1e-6)) { const both = this.met('Common', x, y, id); if (both && this.bulk(both, true) > 1e-7) return null; } }
+    const made = this.boolean(cuts.length ? 'Cut' : 'Fuse', body, cuts.length ? cuts : adds, id); return this.sound(made) ? made : null;
+  }
+  // The modeller first. Where it gives up, or takes far more or less than the lengths of the edges say, the same by hand. It filled a wedge in one public part
+  // and took an eighth too much in another, and said nothing.
+  weighedUp(body, picked, make, a, b, round, id, doubt) {
+    let made = null, why = null; try { made = make(); } catch (e) { why = e; } const all = this.chained(body, picked), w = this.worth(body, all, a, b, round), fair = m => Math.abs(this.bulk(m, true) - this.bulk(body, true) - w.sum) <= w.play; if (made && (Number.isNaN(w.sum) || fair(made))) return made;
+    let own = null; if (!Number.isNaN(w.sum)) try { own = this.drawnAlong(body, picked, a, b, round, id); } catch { /* the modeller's stands */ } if (own && fair(own)) return own; if (!made) throw why;
+    // Rounds at outer edges alone never add anything, and those in hollows never take.
+    const by = this.bulk(made, true) - this.bulk(body, true), ways = new Set(all.map(k => this.bend(body, k))); if (ways.size === 1 && by * [...ways][0] < -1e-6) throw new Error(round ? 'the radius does not fit on these edges' : 'the chamfer does not fit on these edges'); doubt(); return made;
+  }
+  // A cut or what two solids share, null where nothing is left.
+  met(kind, one, two, id) { try { return this.combined(kind, one, [two], id); } catch { return null; } }
+  // Two hollow rounds that end beside each other, each at a wall the other one lies on. CATIA carries both on until they cut, and the modeller stops at the wall
+  // (Corpus, design 269). What lies within both is added.
+  runOn(body, picked, made, r, id) {
+    const t = this.topology(body), rows = picked.filter(k => { const q = t.sides[k]; return t.edgeInfo[k].kind === 'line' && q.length === 2 && q.every(i => t.faceInfo[i].kind === 'plane') && Math.abs(dot(t.faceInfo[q[0]].n, t.faceInfo[q[1]].n)) < 1e-9; }), more = [], on = (i, p) => Math.abs(dot(sub(p, t.faceInfo[i].at), t.faceInfo[i].n)) < 1e-6; if (rows.length < 2) return made;
+    const strip = k => { const { p1, p2, at } = t.edgeInfo[k], [n, m] = t.sides[k].map(i => t.faceInfo[i].n), d = unit(sub(p2, p1)), o = sub(p1, mul(d, 2 * r)), w = new this.oc.BRepBuilderAPI_MakeWire(), P = [o, add(o, mul(n, r)), add(o, mul(m, r))], line = (u, v) => w.Add(new this.oc.BRepBuilderAPI_MakeEdge(this.pnt(u), this.pnt(v)).Edge()), mid = add(o, mul(add(n, m), r * (1 - Math.SQRT1_2))); void at;
+      line(P[0], P[1]); w.Add(new this.oc.BRepBuilderAPI_MakeEdge(new this.oc.GC_MakeArcOfCircle(this.pnt(P[1]), this.pnt(mid), this.pnt(P[2])).Value()).Edge()); line(P[2], P[0]); const s = new this.oc.BRepPrimAPI_MakePrism(new this.oc.BRepBuilderAPI_MakeFace(w.Wire(), true).Face(), this.vec(mul(d, dist(p1, p2) + 4 * r)), false, true).Shape(), shape = this.volume(s) < 0 ? s.Reversed() : s; return { shape, names: this.faces(shape).map(() => `${id}:(${this.edgeNames(body, k).join('|')})`) }; };
+    try {
+      rows.forEach((h, i) => rows.slice(i + 1).forEach(k => { const [e, g] = [h, k].map(x => t.edgeInfo[x]); if (Math.abs(dot(e.d, g.d)) > 1e-9) return;
+        for (const p of [e.p1, e.p2]) for (const q of [g.p1, g.p2]) { const w = dist(p, q); if (w > 1e-5 && w < r && t.sides[k].some(j => on(j, p)) && t.sides[h].some(j => on(j, q)) && this.bend(body, h) === 1 && this.bend(body, k) === 1) more.push([h, k]); } }));
+      if (!more.length) return made; const tools = more.flatMap(([h, k]) => this.pieces(this.combined('Cut', this.combined('Common', strip(h), [strip(k)], id), [made], id))).filter(p => this.bulk(p, true) > 1e-9); if (!tools.length) return made;
+      const both = this.boolean('Fuse', made, tools, id); return this.sound(both) && this.explore(both.shape, 'SOLID').length === 1 ? both : made;
+    } catch { return made; }
+  }
+  // A hollow edge and one that stands out meet at a face that goes on past both. CATIA makes the outer one first. The hollow round then runs on around it, a piece
+  // of a torus about the axis of the outer one, as far as that face carried on (Corpus, design 269). The modeller puts a patch of its own there.
+  // `form`: the two legs and whether it is a round. null where no such corner is among the edges, or something does not fit.
+  corners(body, picked, step, form, id) {
+    if (!form || picked.length < 2) return null; const t = this.topology(body), P = k => t.edgeInfo[k].full ? [] : [t.edgeInfo[k].p1, t.edgeInfo[k].p2], near = (a, b) => dist(a, b) < 1e-5, flat = i => t.faceInfo[i].kind === 'plane', hits = [];
+    const lines = picked.filter(k => t.edgeInfo[k].kind === 'line'); if (lines.length < 2) return null; const kind = new Map(), of = k => kind.get(k) ?? kind.set(k, this.bend(body, k)).get(k);
+    for (const h of lines) for (const c of lines) { if (h === c) continue; const at = P(h).find(p => P(c).some(q => near(p, q))), one = at && t.sides[h].find(i => t.sides[c].includes(i)); if (one === undefined || !at || of(h) !== 1 || of(c) !== -1) continue;
+      const floor = t.sides[h].find(i => i !== one), end = t.sides[c].find(i => i !== one), up = mul(unit(sub(add(...P(c)), mul(at, 2))), 1); if (!flat(one) || !flat(floor) || Math.abs(dot(t.faceInfo[floor].n, up) - 1) > 1e-9) return null; hits.push({ h, c, at, one, floor, end, up }); }
+    if (!hits.length) return null;
+    const hollow = picked.filter(k => of(k) === 1), outer = picked.filter(k => !hollow.includes(k)), ends = new Map(); if (outer.some(k => of(k) === 0)) return null;
+    const own = list => { try { return this.parts(body, list, (u, all) => step(u, all)); } catch (e) { const r = this.drawnAlong(body, list, form.a, form.b, form.round, id); if (!r) throw e; return r; } }, first = own(outer), added = own(hollow), far = this.reach(this.box(body.shape)), q = this.topology(first), half = (p, n) => { const shape = this.beyond(p, n, far); return { shape, names: this.faces(shape).map(() => 'corner') }; };
+    let strips = this.combined('Cut', added, [body], 'corner'); const more = [];
+    for (const { h, c, at, one, floor, end, up } of hits) {
+      const n = t.faceInfo[one].n, name = this.edgeNames(body, c), round = q.faceInfo.find((f, i) => first.names[i]?.startsWith(`${id}:`) && name.every(x => first.names[i].includes(x)) && (!form.round || f.kind === 'cylinder' && Math.abs(Math.abs(dot(f.d, up)) - 1) < 1e-9)); if (!form.round || !round) return null;
+      const o = add(round.o, mul(up, dot(sub(at, round.o), up))), R = round.r, foot = add(o, mul(n, R)), out = unit(sub(at, foot)); if (Math.abs(dot(sub(at, foot), n)) > 1e-6 || !(dist(at, foot) > 1e-6)) return null;
+      strips = this.combined('Cut', strips, [half(foot, out)], 'corner'); ends.set(h, 1);
+      // The section of the hollow round beside the foot, turned about the axis of the outer one as far as the face at its end leans.
+      const [a, b] = [form.a, form.b], p = [foot, add(foot, mul(n, a)), add(foot, mul(up, b))], m = new this.oc.BRepBuilderAPI_MakeWire(), line = (u, v) => m.Add(new this.oc.BRepBuilderAPI_MakeEdge(this.pnt(u), this.pnt(v)).Edge()), mid = sub(add(foot, mul(add(n, up), a)), mul(add(n, up), a * Math.SQRT1_2));
+      line(p[0], p[1]); m.Add(new this.oc.BRepBuilderAPI_MakeEdge(new this.oc.GC_MakeArcOfCircle(this.pnt(p[1]), this.pnt(mid), this.pnt(p[2])).Value()).Edge()); line(p[2], p[0]);
+      const to = this.outward(t, end, c), axis = cross(n, out), turn = Math.acos(Math.max(-1, Math.min(1, dot(n, to)))), s = new this.oc.BRepPrimAPI_MakeRevol(new this.oc.BRepBuilderAPI_MakeFace(m.Wire(), true).Face(), new this.oc.gp_Ax1(this.pnt(o), this.dir(axis)), turn, false).Shape();
+      let piece = { shape: this.volume(s) < 0 ? s.Reversed() : s, names: [] }; piece.names = this.faces(piece.shape).map(() => `${id}:(${this.edgeNames(body, h).join('|')})`);
+      if (flat(end)) piece = this.combined('Cut', piece, [half(t.faceInfo[end].at, t.faceInfo[end].n)], 'corner'); else { const f = t.faceInfo[end]; if (f.kind !== 'cylinder' || f.hollow) return null; const k = new this.oc.BRepPrimAPI_MakeCylinder(new this.oc.gp_Ax2(this.pnt(sub(f.o, mul(f.d, far))), this.dir(f.d)), f.r, 2 * far).Shape(); piece = this.combined('Common', piece, [{ shape: k, names: this.faces(k).map(() => 'corner') }], 'corner'); }
+      more.push(piece);
+    }
+    const made = this.boolean('Fuse', first, [...this.pieces(strips), ...more], id); return this.sound(made) && this.explore(made.shape, 'SOLID').length === 1 ? made : null;
+  }
+  parts(body, picked, cut, mixed = () => {}, ring = null, form = null, id = '') {
     const t = this.topology(body), step = (now, ks) => { const all = ks.flatMap(k => this.again(body, k, now).map(e => [k, e])); if (!all.length) throw new Error('an edge is gone'); return cut(now, all); }; let why;
+    if (form) { let own = null; try { own = this.corners(body, picked, cut, form, id); } catch { /* as the modeller does it */ } if (own) return own; }
     try { return step(body, picked); } catch (e) { why = e; }
     const shelf = (from, g, fails) => this.shelf(body, from, g, fails, u => step(u, g));
     if (picked.length < 2) { const r = ring?.(picked[0]) || shelf(body, picked, () => true); if (r) return r; throw why; }
