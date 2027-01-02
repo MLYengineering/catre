@@ -136,10 +136,24 @@ class Traces:
         out = []
         for e in sorted(shared):
             line = k.edge(e)
-            ends = [k.point(v) for v in k.refs(e, 5)[:3] if k.kind(v) == brep206.VERTEX]
+            try:
+                ends = [k.point(v) for v in k.refs(e, 5)[:3] if k.kind(v) == brep206.VERTEX]
+            except place198.Refused:
+                ends = self._along(e, line)
             demand(len(ends) == 2 and all(place198.apart(place198.Line(p, line.d), line) < place198.CLOSE for p in ends), 'an edge that is no line')
             out.append([ends[0], [(a+b)/2 for a, b in zip(*ends)], ends[1]])
         return out
+
+    def _along(self, e, line):
+        """Both ends by the parameters an edge has on its line in space. So the axes of the part are stored: edges between two
+        planes of the origin, 1,000,000 mm long, whose corners are stated on other curves (H-248)."""
+        ends = []
+        for station in brep206.edge(self.book, e).stations:
+            on = [v for t, (v, arc) in station.items() if self.book.get(t).kind in brep206.WRAPPER and arc == 1]
+            demand(len(on) == 1, 'an edge without one curve in space')
+            ends.append(tuple(x+on[0]*d for x, d in zip(line.p, line.d)))
+        demand(dist(*ends) > place198.CLOSE, 'an edge without length')
+        return ends
 
     def face(self, s, user=None):
         number, (tags,) = self.faces(s, user)

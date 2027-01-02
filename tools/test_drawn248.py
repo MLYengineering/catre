@@ -134,6 +134,23 @@ class Short(unittest.TestCase):
                 self.read(bad)
 
 
+class Axes(unittest.TestCase):
+    def test_an_axis_of_the_part_is_an_edge_between_two_planes(self):
+        """Both corners are stated on other curves. Where they lie says the curve in space of the edge, whose number is that of the line."""
+        from tools import brep206, place198, trace224
+        line, kinds = place198.Line((0., 0., 500000.), (0., 0., 1.)), {5: 0x24, 6: 0x18}
+        ask = trace224.Traces.__new__(trace224.Traces)
+        ask.book = SimpleNamespace(get=lambda t: SimpleNamespace(kind=kinds[t]))
+        for first, want in (((-500000., 1), [(0, 0, 0), (0, 0, 1e6)]), ((-500000., 2), None), ((500000., 1), None)):
+            stations = {5: first, 6: (0., 1)}, {5: (500000., 1), 6: (1e6, 1)}
+            with self.subTest(first=first), mock.patch.object(brep206, 'edge', lambda book, e: SimpleNamespace(stations=stations)):
+                if want:
+                    self.assertEqual(ask._along(9, line), want)
+                else:
+                    with self.assertRaises(place198.Refused):
+                        ask._along(9, line)
+
+
 @unittest.skipUnless(find_spec('scipy'), 'the writer needs SciPy for its plate')
 class Parts(unittest.TestCase):
     def test_a_curve_taken_out_of_the_rows_comes_back(self):
