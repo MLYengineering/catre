@@ -63,7 +63,9 @@ export function ahead(K, features, upto = features.length, closing = false) {
 
 // The same plan with every solid that has no features built from its faces, once, for all readings. What does not close says why.
 export function embodied(K, plan) {
-  return { ...plan, operations: plan.operations.map(({ solid, ...op }) => {
+  return { ...plan, operations: plan.operations.map(({ solid, skin, ...op }) => {
+    // A surface a feature works on, as CATIA stored it (H-260).
+    if (skin) try { const { shape, tags } = K.skin(skin); return { ...op, brep: K.brep(shape), tags }; } catch (e) { return { ...op, why: `the stored surface does not build: ${K.why(e)}` }; }
     if (op.kind !== 'solid') return op;
     try { const { shape, tags } = K.fromStored(solid); return { ...op, brep: K.brep(shape), tags, flat: flats({ solid }), box: K.inside(shape, solid.box) }; } catch (e) { return { ...op, why: `its faces do not give a solid: ${K.why(e)}` }; }
   }) };
@@ -91,9 +93,11 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
     // nothing about it that the shown solid could decide. The PartBody can be such a one, or be empty beside several others.
     const own = { main: [] }; let at = 'main'; for (const o of p.operations) if (o.kind === 'body') own[at = o.name] ||= []; else own[at].push(o);
     const named = id => id === 'main' ? id : features.find(f => f.id === id)?.name, alone = id => own[named(id)]?.length && own[named(id)].every(o => o.kind === 'solid');
-    const apart = by === 'solid' && bodies === 1 && all.length > 1 && !p.operations.some(o => o.body && !o.into), other = apart ? all.filter(([id]) => (one ? id !== one[0] : true) && all.every(([q]) => q === id || alone(q))).map(([, b]) => b.shape) : [];
+    // One with features has to give the result that CATIA stored of it, by volume, area and centroid (H-260).
+    const given = ([id, b]) => { const w = plan.results?.[id === 'main' ? 'PartBody' : named(id)]; if (!w) return false; const q = K.props(b.shape, true); return Math.abs(q.volume - w[0]) < 2e-5 * w[0] && Math.abs(q.area - w[1]) < 1e-4 * w[1] && Math.hypot(...q.cog.map((x, i) => x - w[2 + i])) < 1e-4 * Math.cbrt(w[0]); };
+    const apart = by === 'solid' && bodies === 1 && all.length > 1 && !p.operations.some(o => o.body && !o.into), other = apart ? all.filter(([id]) => one ? id !== one[0] : true).map(([id, b]) => ({ shape: b.shape, rest: () => all.every(q => q[0] === id || alone(q[0]) || given(q)) })) : [];
     return { plan: p, features, shape, other, errors, mixed: features.filter(f => state.seen[f.id]?.mixed).map(f => f.name), ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
-    const { other, ...r } = shown(plain); if (by && !r.count) { if (r.shape && right(r.shape)) return { ...r, right: true }; const hit = other.find(right); if (hit) return { ...r, shape: hit, right: true }; }
+    const { other, ...r } = shown(plain); if (by && !r.count) { if (r.shape && right(r.shape)) return { ...r, right: true }; const hit = other.find(o => right(o.shape) && o.rest()); if (hit) return { ...r, shape: hit.shape, right: true }; }
     if (!plain.some(runs)) return r;
     let q = r; const turned = ahead(K, plain, upto); if (turned) { q = plainly(shown(turned)); if (by && q.shape && !q.count && right(q.shape)) return { ...q, right: true }; }
     const closed = by && ahead(K, plain, upto, true); if (closed) { const c = plainly(shown(closed)); if (c.shape && !c.count && right(c.shape)) return { ...c, right: true }; }

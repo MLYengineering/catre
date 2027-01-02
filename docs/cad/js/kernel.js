@@ -73,7 +73,7 @@ export class Kernel {
   // can be off on faces with many knots, where the adaptive ones are slow.
   measured(shape, volume, area) {
     const G = this.oc.BRepGProp, first = (want, ...ways) => { let v; for (const way of ways) { const g = new this.oc.GProp_GProps(); way(g); v = g.Mass(); if (Math.abs(v - want) < 1e-5 * want) break; } return v; };
-    return [first(volume, g => G.VolumeProperties(shape, g, false, false, false), g => G.VolumeProperties(shape, g, 1e-7, false, false), g => G.VolumePropertiesGK(shape, g, 1e-7, true, true, true, false, false)),
+    return [volume && first(volume, g => G.VolumeProperties(shape, g, false, false, false), g => G.VolumeProperties(shape, g, 1e-7, false, false), g => G.VolumePropertiesGK(shape, g, 1e-7, true, true, true, false, false)),
       area ? first(area, g => G.SurfaceProperties(shape, g, false, false), g => G.SurfaceProperties(shape, g, 1e-7, false)) : area];
   }
   volume(shape, fine) { return this.weighed(shape, fine).Mass(); }
@@ -164,6 +164,7 @@ export class Kernel {
     let first = null, why = null;
     for (const how of [{}, { fuzzy: 1e-5 }, ...(kind === 'Fuse' ? [{ turned: true }] : []), { fuzzy: 1e-4 }, { bare: true }]) {
       let made; try { made = this.combined(kind, body, tools, prefix, how); } catch (e) { why ??= e; if (!first && !Object.keys(how).length && !/cannot be combined/.test(e.message)) throw e; continue; }
+      if (first && inside(made)) continue;             // no better than the first one, and the fine measure takes seconds on free surfaces
       if (lost(made) && lost(made, true)) continue; if (inside(made)) { first ??= made; continue; } if (this.sound(made) || !all.every(b => this.sound(b))) return made; first ??= made;
     }
     if (first) return first; throw why || new Error('the modeller loses a piece when it joins these solids');
@@ -982,7 +983,11 @@ export class Kernel {
         state.bodies = all; state.at = host;
         return;
       }
+      // What is between a surface and its flat lids, or within a closed one.
+      case 'close': { const from = this.surface(f), { shape, tags } = this.closed(from, f.faces || []); keep([{ shape, names: tags.map((t, i) => `${f.id}:${t ?? `lid${i}`}`) }], 1); return; }
+      case 'thick': { const shape = this.thickened(this.surface(f), f.sides || [0, 0]); keep([{ shape, names: this.faces(shape).map((_, i) => `${f.id}:${i}`) }], 1); return; }
       case 'split': {
+        if (f.brep !== undefined) { state.body = this.parting(body(), this.surface(f), f.reverse, f.id, f.faces || []); note({ after: this.volume(state.body.shape) }); return; }
         const b = body(), p = this.plane(f.plane, state), n = mul(p.n, f.reverse ? -1 : 1), away = { shape: this.beyond(p.o, mul(n, -1), this.reach(this.box(b.shape), [p.o])) }; away.names = this.faces(away.shape).map(() => `${f.id}:cut`);
         state.body = this.boolean('Cut', b, [away], f.id); note({ plane: { ...p, n }, after: this.volume(state.body.shape) });
         return;
@@ -1498,6 +1503,64 @@ export class Kernel {
       : f.kind === 'cone' ? [new oc.Geom_ConicalSurface(frame, R / 2 - f.angle, Math.abs(f.radius) < 1e-9 ? 0 : f.radius), [1 / su, 1]] : f.kind === 'sphere' ? [new oc.Geom_SphericalSurface(frame, f.minor), [1 / su, 1 / sv]]
       : [whole(this.faces(new oc.BRepPrimAPI_MakeTorus(new oc.gp_Ax2(this.pnt(f.origin), this.dir(f.z), this.dir(f.x)), f.radius, f.minor).Shape())[0]), [1 / su, 1 / sv]];
     return this.cutOut(f, surface, k, wide);
+  }
+  // A surface from trimmed faces, as tools/skin260.py reads it from a CATPart. Its rim stays open. `tags` as in fromStored.
+  skin(data) {
+    const oc = this.oc, reach = Math.max(data.reach || 0, 3 * (data.width || 0)), op = new oc.BRepBuilderAPI_Sewing(Math.max(1e-3, reach), true, true, true, false), mine = data.shells.flat().map(f => [this.trimmed(f, reach), f.tag]);
+    for (const [f] of mine) op.Add(f); op.Perform(new oc.Message_ProgressRange()); const shape = op.SewedShape(), area = this.measured(shape, 0, data.area)[1];
+    if (op.NbMultipleEdges()) throw new Error('more than two of its faces meet in an edge'); if (op.NbFreeEdges() !== data.free) throw new Error(`${op.NbFreeEdges()} of its edges stay open in place of ${data.free}`);
+    if (!(Math.abs(area - data.area) < 1e-3 * data.area)) throw new Error('its faces have another area than in the file');
+    return { shape, tags: this.marked(shape, mine.map(([f, tag]) => [op.IsModified(f) ? op.Modified(f) : f, tag])) };
+  }
+  // By the order of the faces of a shape what was known of each.
+  marked(shape, known) { const faces = this.faces(shape), ix = this.index(faces), out = new Array(faces.length).fill(null); for (const [f, tag] of known) { const i = ix.of(f); if (i >= 0) out[i] = tag ?? null; } ix.free(); return out; }
+  surface(f) { const shape = f.brep && this.oc.BRepToolsWrapper.Read(f.brep); if (!shape || shape.IsNull()) throw new Error(f.why || 'the stored surface does not read'); return shape; }
+  // The open edges of a surface, as closed rings.
+  rims(shape) {
+    const oc = this.oc, t = this.topology({ shape }), left = t.edges.filter((_, k) => t.sides[k].length === 1 && !oc.BRep_Tool.IsClosed(t.edges[k], t.faces[t.sides[k][0]])), rings = [];
+    const ends = e => this.explore(e, 'VERTEX').map(v => this.xyz(oc.BRep_Tool.Pnt(oc.TopoDS.Vertex(v)))), near = (p, q) => len(sub(p, q)) < 1e-2;
+    while (left.length) {
+      const ring = [left.shift()], [a, b = a] = ends(ring[0]); let at = b;
+      while (!near(at, a)) { const k = left.findIndex(e => ends(e).some(p => near(p, at))); if (k < 0) throw new Error('its rim is no closed ring'); const [e] = left.splice(k, 1), [p, q = p] = ends(e); at = near(p, at) ? q : p; ring.push(e); }
+      rings.push(ring);
+    }
+    return rings;
+  }
+  // The solid within a surface, with flat lids where it is open.
+  closed(shape, tags) {
+    const oc = this.oc, rings = this.rims(shape), op = new oc.BRepBuilderAPI_Sewing(1e-3, true, true, true, false); let known = this.faces(shape).map((f, i) => [f, tags[i]]); op.Add(shape);
+    for (const ring of rings) { const w = new oc.BRepBuilderAPI_MakeWire(); ring.forEach(e => w.Add(e)); const lid = w.IsDone() && new oc.BRepBuilderAPI_MakeFace(w.Wire(), true); if (!lid || !lid.IsDone()) throw new Error('its rim is not flat'); op.Add(lid.Face()); }
+    let whole = shape; if (rings.length) { op.Perform(new oc.Message_ProgressRange()); if (op.NbFreeEdges() || op.NbMultipleEdges()) throw new Error('it does not close with flat lids'); whole = op.SewedShape(); known = known.map(([f, t]) => [op.IsModified(f) ? op.Modified(f) : f, t]); }
+    const solid = this.lump(this.explore(whole, 'SHELL').map(s => new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(s)).Solid())); return { shape: solid, tags: this.marked(solid, known) };
+  }
+  lump(solids) {
+    if (!solids.length) throw new Error('it gives no solid'); const all = solids.map(s => this.volume(s) < 0 ? s.Reversed() : s); if (all.length === 1) return all[0];
+    // Pieces that lie apart stay as they are, and so do their faces.
+    const boxes = all.map(s => this.box(s)), clear = (i, j) => [0, 1, 2].some(k => boxes[i][0][k] > boxes[j][1][k] + 1e-3 || boxes[j][0][k] > boxes[i][1][k] + 1e-3) || this.gap(all[i], all[j]) > 1e-3;
+    if (all.every((_, i) => all.slice(0, i).every((_, j) => clear(i, j)))) return this.together(all.map(shape => ({ shape })));
+    return all.slice(1).reduce((a, b) => this.boolean('Fuse', a, [{ shape: b, names: this.faces(b).map(String) }], 'x'), { shape: all[0], names: this.faces(all[0]).map(String) }).shape;
+  }
+  // `sides`: how far to the side its faces look to, and how far to the other.
+  thickened(shape, sides) {
+    const oc = this.oc, faces = this.faces(shape), info = faces.map(f => this.faceInfo(f)), flat = info.every(q => q.kind === 'plane' && Math.abs(dot(q.n, info[0].n) - 1) < 1e-9);
+    if (flat) { const [up, low] = sides, n = info[0].n, T = new oc.gp_Trsf(); T.SetTranslation(this.vec(mul(n, -low))); const base = new oc.BRepBuilderAPI_Transform(shape, T, true, false).Shape(); return this.lump(this.explore(new oc.BRepPrimAPI_MakePrism(base, this.vec(mul(n, up + low)), false, true).Shape(), 'SOLID')); }
+    return this.lump(sides.map((d, i) => i ? -d : d).filter(d => d).map(d => {
+      const op = new oc.BRepOffsetAPI_MakeThickSolid(); try { op.MakeThickSolidBySimple(shape, d); } catch { throw new Error('the surface cannot be thickened'); } const made = op.Shape();
+      if (!op.IsDone() || !this.explore(made, 'SOLID').length) throw new Error('the surface cannot be thickened'); return oc.TopoDS.Solid(this.explore(made, 'SOLID')[0]);
+    }));
+  }
+  // A solid without what lies on one side of a surface.
+  parting(b, shape, reverse, id, tags) {
+    const oc = this.oc, op = new oc.BRepAlgoAPI_Splitter(), own = this.faces(shape); op.SetArguments(this.list([b.shape])); op.SetTools(this.list([shape])); op.SetNonDestructive(true); this.finish(op, 'the surface does not split the solid');
+    const side = piece => {
+      // The side of a piece shows at a face it has from the surface: it looks there as the surface does, or against it.
+      const faces = this.faces(piece), ix = this.index(faces);
+      for (const g of own) for (const k of this.items(op.Modified(g)).concat(g)) { const i = ix.of(k); if (i < 0) continue; ix.free(); return faces[i].Orientation() === k.Orientation() ? 1 : -1; }
+      ix.free(); return 0;
+    };
+    const pieces = this.explore(op.Shape(), 'SOLID').map(s => [s, side(s)]), kept = pieces.filter(([, k]) => k !== (reverse ? 1 : -1)).map(([s]) => s);
+    if (pieces.length < 2 || !pieces.some(([, k]) => k)) throw new Error('the surface does not split the solid'); if (!kept.length || kept.length === pieces.length) throw new Error('nothing is left on this side of the surface');
+    const all = new oc.TopoDS_Compound(), build = new oc.TopoDS_Builder(); build.MakeCompound(all); kept.forEach(s => build.Add(all, s)); return this.named(op, kept.length === 1 ? kept[0] : all, [...this.sources(b), ...own.map((g, i) => ({ shape: g, name: `${id}:${tags[i] ?? `cut${i}`}` }))], id);
   }
   // A spline surface over the same chart, as tools/solid224.py hands it over.
   patch(f) {

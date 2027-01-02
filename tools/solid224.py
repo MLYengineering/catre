@@ -49,7 +49,7 @@ def _history(past):
 class Stored:
     """The geometry of one part. Read where something asks for it, and then once."""
     def __init__(self, raw):
-        self.raw, self._read, self._faces, self._ones = raw, None, {}, {}
+        self.raw, self._read, self._faces, self._ones, self._names = raw, None, {}, {}, {}
 
     def read(self):
         if self._read is None:
@@ -140,17 +140,34 @@ class Stored:
 
     def face(self, part, tree, serial):
         """Tag of the face that a name means, in the solid of this row. `part` is tools.place198.Part."""
+        found = self.named(part, tree, serial)
+        need(len(found) == 1, 'a name of several faces of an imported solid')
+        return found[0]
+
+    def named(self, part, tree, serial):
+        """Tags of all faces with this name. A surface of several pieces can hold one name for a face of each."""
         need(part.past, 'the history of its faces does not read')
-        numbers = [n for n, v in part.past['results'].items() if v['entity'] == serial]
         here = {f['tag'] for shell in self.of(serial)['shells'] for f in shell}
         # A solid that came in a set of its own can stand around the name its maker gave the face. The history leaves it away.
         bare = tree[3] if tree[0] == 'E' and tree[1] == serial and tree[2] is None and len(tree) == 4 else None
-        for n in sorted(numbers, reverse=True):
-            found = {t for c in part.past['results'][n]['cells'] if (name := _named(part, c)) and name in (tree, bare) for t in part.cell_tags.get(c, ())}
+        for names in self.names(part, serial):
+            found = names.get(tree, set()) | names.get(bare, set())
             if found:
-                need(len(found) == 1 and found <= here, 'a name of several faces of an imported solid')
-                return found.pop()
+                need(found <= here, 'a name of several faces of an imported solid')
+                return sorted(found)
         raise Open('a face that the imported solid does not have')
+
+    def names(self, part, serial):
+        """{name: tags of faces} of each result of this row, the newest first. A name is worked out once."""
+        if serial not in self._names:
+            out = self._names[serial] = []
+            for n in sorted((n for n, v in part.past['results'].items() if v['entity'] == serial), reverse=True):
+                found = {}
+                for c in part.past['results'][n]['cells']:
+                    if name := _named(part, c):
+                        found.setdefault(name, set()).update(part.cell_tags.get(c, ()))
+                out.append({k: v for k, v in found.items() if v})
+        return self._names[serial]
 
     def between(self, serial, a, b):
         """How many edges two faces of this solid share."""

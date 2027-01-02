@@ -552,6 +552,7 @@ export function toFeatures(plan) {
   // The name of a face of an earlier pad or pocket as the modeller gives it.
   const named = t => {
     const m = made.get(t.feature);
+    if (t.face === 'cut') return `${m.id}:cut`;             // the flat face that a split by a plane leaves
     if (t.face === 'stored') return `${m.id}:${m.of?.[t.tag - 1] ?? t.tag}`;
     // The same face of a copy in a row, a ring or a mirror. Which place comes next in two directions is not known.
     if (t.copy) { const { copy: [p, i, ...rest], ...own } = t, q = made.get(p); if (rest.length) own.copy = rest; if (q.grid) throw new Error('a place in two directions'); return `${named(own)}@${q.id}${q.whole ? '' : `.${i}`}`; }
@@ -621,7 +622,9 @@ export function toFeatures(plan) {
       const [dx, dy, dz] = op.about.map(x => clean(x * (1 - op.ratio))); out.push({ id, type: 'scaling', name: op.name, ratio: op.ratio });
       if (dx || dy || dz) out.push({ id: fresh('f'), type: 'translate', name: `${op.name} about its point`, dx, dy, dz }); return;
     }
-    if (op.kind === 'split') { out.push({ id, type: 'split', name: op.name, plane: fixed(...op.at), ...(op.reverse ? { reverse: true } : {}) }); return; }
+    // What works on a stored surface. settle.js sewed it and left it as `brep`.
+    if (op.kind === 'close' || op.kind === 'thick' || op.kind === 'split' && !op.at) { made.set(op.name, { id }); out.push({ id, type: op.kind, name: op.name, brep: op.brep || '', ...(op.tags ? { faces: op.tags } : {}), ...(op.why ? { why: op.why } : {}), ...(op.sides ? { sides: op.sides } : {}), ...(op.reverse ? { reverse: true } : {}) }); return; }
+    if (op.kind === 'split') { made.set(op.name, { id }); out.push({ id, type: 'split', name: op.name, plane: fixed(...op.at), ...(op.reverse ? { reverse: true } : {}) }); return; }
     if (op.kind === 'draft') { out.push({ id, type: 'draft', name: op.name, faces: faces(), neutral: fixed(...op.neutral), angle: op.angle, ...(op.reverse ? { reverse: true } : {}) }); return; }
     // The two faces first, then the one between them.
     if (op.kind === 'tritangent') { const all = faces(); made.set(op.name, { id }); out.push({ id, type: 'tritangent', name: op.name, faces: all.slice(0, 2), middle: all.slice(2) }); return; }

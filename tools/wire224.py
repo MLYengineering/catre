@@ -415,9 +415,15 @@ def _sides(a, b):
 
 @_asked
 def closed(doc, s, name):
-    """A CloseSurface of an extruded outline: a prism."""
+    """A CloseSurface of an extruded outline: a prism. Of another surface: what CATIA stored of it, with flat lids where it is open."""
+    from tools import skin260
+    home = _part(doc).one(s, 'CloseElement')
+    return skin260.instead(doc, home, lambda skin: [dict(kind='close', name=name, skin=skin)] if skin else _tube(doc, home, name))
+
+
+def _tube(doc, home, name):
     from tools import forms224
-    place, rings, a, b = surface(doc, _part(doc).one(s, 'CloseElement'))
+    place, rings, a, b = surface(doc, home)
     demand(b > a and not any(r.get('open') for r in rings), 'its surface is open beside its two ends')
     return [forms224.either(op, _sides(a, b)) for op in forms224.prisms('pad', name, place, forms224.regions(rings), {'from': a, 'to': b})]
 
@@ -425,11 +431,18 @@ def closed(doc, s, name):
 @_asked
 def thick(doc, s, name):
     """A ThickSurface of an extruded outline, which is a thin wall, or of a flat piece, which is a pad."""
-    from tools import forms224
+    from tools import forms224, skin260
     part = _part(doc)
-    top, low = part.size(s, 'TopOffset'), part.size(s, 'BotOffset')
+    top, low, home = part.size(s, 'TopOffset'), part.size(s, 'BotOffset'), part.one(s, 'Surface')
     demand(abs(top+low) > 1e-6 and min(top, low) >= 0, 'its two offsets leave nothing between them')
-    place, rings, a, b = surface(doc, part.one(s, 'Surface'))
+    # Which side of a stored surface is its top is not known, so the stored solid says it.
+    return skin260.instead(doc, home, lambda skin: [forms224.either(dict(kind='thick', name=name, skin=skin), [dict(sides=[top, low]), *([dict(sides=[low, top])] if top != low else [])])]
+                           if skin else _wall(doc, home, name, top, low))
+
+
+def _wall(doc, home, name, top, low):
+    from tools import forms224
+    place, rings, a, b = surface(doc, home)
     if b == a:
         demand(not any(r.get('open') for r in rings), 'its surface is open')
         return [forms224.either(op, _sides(-low, top)) for op in forms224.prisms('pad', name, place, forms224.regions(rings), {'from': -low, 'to': top})]

@@ -492,9 +492,16 @@ def thicker(doc, rows, s, name, place):
 
 
 def split(doc, rows, s, name, place):
-    at, h, v = place().frame_of(rows.link(s, 'SplitPlane'))
+    from tools import skin260
     demand(own(rows, s, 'SplitType') in (0, 1), 'its side is not in a known form')
-    return [dict(kind='split', name=name, at=[at, cross(h, v)], either=[{}, dict(reverse=True)])]
+    home = rows.link(s, 'SplitPlane')
+
+    def cut(skin):
+        if skin:
+            return dict(skin=skin)
+        at, h, v = place().frame_of(home)
+        return dict(at=[at, cross(h, v)])
+    return skin260.instead(doc, home, lambda skin: [dict(kind='split', name=name, **cut(skin), either=[{}, dict(reverse=True)])])
 
 
 def spots(part, home, count):

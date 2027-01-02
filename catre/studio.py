@@ -1342,8 +1342,9 @@ def read(raw):
             old, out[k] = out[k], how(out[k])
             if id(old) in moves:
                 moves[id(out[k])] = moves.pop(id(old))
-    from tools import forms224, native212
+    from tools import forms224, native212, skin260
     doc.places = native212.Places(raw, doc.spec)
+    doc.skin = lambda s: skin260.skin(raw, s)
     if any(doc.objects[s]['kind'] not in ('Pad', 'Pocket', 'Solid', *body224.MOVES) for s in chain if s not in marks):
         try:
             extra, why = native212.read(raw, bodies, doc.spec, doc.called, doc)
@@ -1442,10 +1443,37 @@ def read(raw):
     places = {op['name']: found for op in out for found in [op.pop('places', None)] if found and any(found)}
     if places:
         more['places'] = places
+    results = _results(raw, doc, chain, marks, out)
+    if results:
+        more['results'] = results
     notes += forms224.told(out)+lost+empty
     if not out and not notes and not left:
         out = _other_shown(raw, doc, notes)
     return dict(schema=SCHEMA, name=doc.called(doc.part()), operations=out, **more), notes if out or notes or left else [_bare(raw, doc)]
+
+
+def _results(raw, doc, chain, marks, ops):
+    """By body, what CATIA stored of its last result: volume, area and centroid. For a part with bodies side by side, of which it
+    shows one (H-260). Beside the operations, as a check of the bodies nobody sees."""
+    if not any(op['kind'] == 'body' for op in ops) or any('body' in op for op in ops):
+        return None
+    from tools import solid224
+    ends, at, out = {}, 'PartBody', {}
+    for s in chain:
+        if marks.get(s, {}).get('kind') == 'body':
+            at = marks[s]['name']
+        elif s not in marks:
+            ends[at] = s
+    for name, s in ends.items():
+        result = doc.links[s]['links'].get('ResultOUT')
+        for row in (result, s):
+            try:
+                found = solid224.stored(raw).of(row)
+            except solid224.ERRORS:
+                continue
+            out[name] = [found['volume'], found['area'], *found['centroid']]
+            break
+    return out
 
 
 def _since(doc, ops, made):
@@ -1704,8 +1732,10 @@ def _side(ref, op, turned=(), to=None):
     turned: operations whose first limit, which names call the end, is the one at `from`. to: how a point of the sketch gets into
     the frame of an operation that has another one."""
     kind, face = op['kind'], ref.get('face')
-    if kind == 'solid':
+    if kind in ('solid', 'close') or kind == 'split' and 'skin' in op:
         return dict(feature=op['name'], face=face, tag=ref['tag']) if face == 'stored' else None
+    if kind == 'split':
+        return dict(feature=op['name'], face='cut') if face == 'stored' else None
     if kind == 'hole':
         return dict(feature=op['name'], face=face) if face in ('wall', 'head', 'sink', 'seat', 'bottom') else None
     if face in ('start', 'end'):

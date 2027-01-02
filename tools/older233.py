@@ -180,14 +180,21 @@ def loop(tag, d, owner=None):
                      word.to_bytes((3*n+7)//8, 'little'), d[i:]])
 
 
+def shell_word(d, i, n):
+    """The bits of brep206 for what stands in front of the sides and for the sides of n faces, and the end."""
+    # An open shell, the result of a surface feature, has the number 3 in all forms (H-260): a byte 4*3+1 or an i16.
+    wide = 1 if d[i:i+1] == b'\x0d' else 2 if d[i:i+2] == b'\3\0' and len(d)-i >= 2+2*n else 0
+    lead, i = (3, i+wide) if wide else b.sign(d, i)
+    flags, i = signs(d, i, n)
+    # Here the number of a face is relative to that of its shell. Minus one in front marks a cavity.
+    return (lead if lead > 0 else 8) | sum(16 << k for k, x in enumerate(flags) if x*lead > 0), i
+
+
 def shell(tag, d):
     faces, i = names(d)
     n, i = b.counter(d, i)
-    lead, i = b.sign(d, i)
     need(n == len(faces), 'shell form')
-    flags, i = signs(d, i, n)
-    # Here the number of a face is relative to that of its shell. Minus one in front marks a cavity.
-    word = (1 if lead > 0 else 8) | sum(16 << k for k, x in enumerate(flags) if x*lead > 0)
+    word, i = shell_word(d, i, n)
     return b''.join([count(n), *(back(tag, t) for t in faces), word.to_bytes((n+11)//8, 'little'), d[i:]])
 
 

@@ -1271,11 +1271,20 @@ class Places:
             demand(all(max(map(abs, place198.cross(to(a, p), line.d))) < 1e-4 for q in found for p in q), 'an edge that is no line')
         return [list(map(float, line.p)), list(map(float, line.d))]
 
-    def imported(self, s, tree):
-        """The face of a solid without a feature that this name means: its record in the stored solid."""
+    def imported(self, s, tree, several=False):
+        """The face of a solid without a feature that this name means: its record in the stored solid. Or a list of all with it."""
         from tools import brep206, solid224
         try:
-            return solid224.stored(self.raw).face(self().part, tree, s)
+            held = solid224.stored(self.raw)
+            return (held.named if several else held.face)(self().part, tree, s)
+        except brep206.Open as exc:
+            raise Refused(str(exc)) from exc
+
+    def within(self, s, tree=None):
+        """The faces with this name in the stored result of a surface feature. A plane has one face, and no name for it."""
+        from tools import brep206, skin260
+        try:
+            return skin260.named(self.raw, self().part, tree, s)
         except brep206.Open as exc:
             raise Refused(str(exc)) from exc
 
@@ -1353,7 +1362,7 @@ def _picked(rows, s, name, place=None, user=None):
     if on:
         spot.update(on)
     demand(found or on, why)
-    if len(found) == 2 and all(t.get('face') == 'stored' for t in found) and found[0]['feature'] == found[1]['feature'] \
+    if len(found) == 2 and all(t.get('face') == 'stored' and not t.get('also') and 'of' not in t for t in found) and found[0]['feature'] == found[1]['feature'] \
             and solid224.stored(rows.places.raw).between(found[0]['row'], *(t['tag'] for t in found)) != 1:
         # Two faces of an imported solid that share more than one edge. Only a place with one piece tells which, or the faces at its ends.
         demand(on and len(on['on']) == 1 or any(spot.get('bounds', {}).get('ends', ())), 'an edge that its two faces do not tell apart')
@@ -1475,7 +1484,30 @@ def _copied(rows, s):
 
 
 def _made(rows, tree, name):
-    """One face that one feature made."""
+    """One face that one feature made. A CloseSurface takes its faces over from the surface with their names, the same records
+    in CGMGeom (H-260), so a name that leads to no feature of a body can be one of them."""
+    try:
+        return _own(rows, tree, name)
+    except Refused:
+        for s in rows.rows if hasattr(rows, 'places') else ():
+            if rows.kind(s) == 'CloseSurface':
+                try:
+                    one, *more = [dict(feature=name(s), face='stored', tag=t, row=s) for t in rows.places.imported(s, tree, True)]
+                    return dict(one, **({'also': more} if more else {}))
+                except Refused:
+                    pass
+            elif rows.kind(s) == 'Split' and tree[:3] == ('E', rows.link(s, 'ResultOUT'), None) and len(tree) < 5:
+                # What a Split leaves of the surface it works with: the result of the Split and the name of the face in the surface.
+                home = rows.link(s, 'SplitPlane')
+                try:
+                    one, *more = [dict(feature=name(s), face='stored', tag=t, of=home) for t in rows.places.within(home, *tree[3:])]
+                    return dict(one, **({'also': more} if more else {}))
+                except Refused:
+                    pass
+        raise
+
+
+def _own(rows, tree, name):
     _, maker, key, *inside = tree
     what = rows.kind(maker) if maker in rows.rows else 'row that is gone'
     if what == 'Solid' and rows.kind(rows.rows[maker]['link']['owner']) in ('MechanicalTool', 'HybridBody'):
