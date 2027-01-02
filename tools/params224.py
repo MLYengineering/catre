@@ -179,7 +179,8 @@ def read(doc, features, sketches):
     """
     from tools.sketch178 import SHORT
     objects, links = doc.objects, doc.links
-    kind = lambda s: objects[s]['kind'] if s in objects else None
+    here = lambda s: isinstance(s, int) and s in objects        # a link that leads out of the specification is a dict
+    kind = lambda s: objects[s]['kind'] if here(s) else None
     text = lambda s, name: next((f['value'] for f in objects[s]['fields'] if f['name'] == name), None)
     home = {s: (k, names) for s, k, names in features}
 
@@ -227,9 +228,9 @@ def read(doc, features, sketches):
             continue
         held = links[s]['links']
         body, switch, targets, inputs = held.get('expression'), held.get('active'), _many(held.get('paramout')), _many(held.get('paramin'))
-        if isinstance(switch, int) and switch in objects and number(switch) == 1:
+        if here(switch) and number(switch) == 1:
             continue                                # switched off: it drives nothing
-        ways = [named(t) for t in targets+inputs if t in objects]
+        ways = [named(t) for t in targets+inputs if here(t)]
         if o['kind'] != 'RelationExpFct' or kind(body) != 'Formula' or not text(body, 'body') or len(targets) != 1 or len(ways) != 1+len(inputs) or None in ways or len(relations) >= MOST \
                 or any(kind(t) not in CODES or number(t) is None for t in targets+inputs):
             left += 1

@@ -1,6 +1,7 @@
 """Parameters and formulas in a written part, held against the readers made from public parts."""
 from importlib.util import find_spec
 import unittest
+from unittest import mock
 
 from catre import studio
 from tools import built226, combine196, native212, params224, recipes194, rows172, seen187
@@ -88,6 +89,23 @@ class Written(unittest.TestCase):
         # A bare number beside a length is in metres for CATIA.
         report = studio.write(design(dict(BLOCK, formulas=dict(to=F('#1_ -40', 'Width')))), 'specification')[1]
         self.assertEqual(report['formulas_left'], ['Pad.1, to: its formula gives -39940, and it is 20'])
+
+    def test_a_formula_that_leads_out_of_the_part_leaves_the_part_readable(self):
+        # Seven public designs hold an input or a target in another document. Such a link is a dict, and the part did not open.
+        raw, real = studio.write(design(PAD, self.hole(), ROW, ROUND), 'specification')[0], studio._opened
+        out = dict(document=2, serial=7)
+        for field, links in (('paramin', lambda old: [(out, 0)]), ('paramout', lambda old: out), ('active', lambda old: out), ('expression', lambda old: out)):
+            def opened(given):
+                doc = real(given)
+                s = min(q for q, o in doc.objects.items() if o['kind'] == 'RelationExpFct')
+                doc.links[s]['links'][field] = links(doc.links[s]['links'].get(field))
+                return doc
+            with self.subTest(field), mock.patch.object(studio, '_opened', opened):
+                back, _ = studio.read(raw)
+            self.assertEqual((len(back['operations']), back.get('formulas'), len(back['relations'])), (4, None, 9) if field == 'active' else (4, 1, 8))
+        with mock.patch.object(params224, 'read', side_effect=TypeError('whatever')):
+            back, _ = studio.read(raw)
+        self.assertEqual((len(back['operations']), back['formulas'], back.get('relations')), (4, 9, None))
 
     def test_what_is_refused_and_what_is_saved_all_the_same(self):
         for op, why in ((dict(BLOCK, formulas=dict(to=F('#1_ ', 'X'))), 'not there'), (dict(BLOCK, formulas=dict(radius=F('#1_ ', 'Width'))), 'no dimension'), (dict(BLOCK, formulas=dict(tie4=F('#1_ ', 'Width'))), 'no dimension'),

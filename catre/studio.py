@@ -1350,7 +1350,11 @@ def read(raw):
     # Formulas stand beside the operations, which hold the numbers they give. `formulas` counts those that have no counterpart here.
     from tools import params224
     planes = [(s, 'GSMPlane', [op['name']]) for s, op in marks.items() if op['kind'] == 'plane']
-    given, unsaid = params224.read(doc, features+planes, more.get('sketches', {}))
+    try:
+        given, unsaid = params224.read(doc, features+planes, more.get('sketches', {}))
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        # They stand beside the features, and a part opens without them. All of its formulas are counted as not read.
+        given, unsaid = {}, max(1, sum(o['kind'] == 'RelationExpFct' for o in doc.objects.values()))
     more.update(given, **({'formulas': unsaid} if unsaid else {}))
     places = {op['name']: found for op in out for found in [op.pop('places', None)] if found and any(found)}
     if places:
