@@ -702,3 +702,121 @@ requires [another independent check](../formats/h097.md).
 A useful next control is a numbered projection in an independently
 authored sketch. Share only the release, element class, owner chain and
 whether a number was present in [catre #1](https://github.com/MLYengineering/catre/issues/1).
+
+### Which diagonal changed?
+
+**Offline counterexample · 1 January 2027.** On the synthetic R21 riser in
+[merged PR #87](https://github.com/MLYengineering/catre/pull/87), changing the
+wrong diagonal can pass both a mesh volume check and a centroid check.
+The single-corner control moves the centroid by 0.011 mm. Four adjacent
+pairs also move it. Both diagonal pairs leave it at (0, 0, 3) mm.
+
+| Corners changed from R2 to R2.5 | Display volume (mm³) | Integral of xy over the display volume (mm⁵) | Closest vertex to each virtual corner in XY (mm) |
+|---|---:|---:|---|
+| Lower left and upper right | 6097.881941 | −1437.336536 | 1.035534, 0.828428, 0.828428, 1.035534 |
+| Upper left and lower right | 6097.881941 | +1437.336536 | 0.828428, 1.035534, 1.035534, 0.828428 |
+
+Corner order is lower left, upper left, lower right, upper right in the
+local Pad frame. Removing material where x and y have the same sign
+decreases the integral. The check below sums signed tetrahedra with
+the origin as fourth vertex. Independently, the closest point of a
+quarter round to its virtual corner lies on the bisector at distance
+R(√2 − 1). The display samples it here. A coarser mesh may miss it.
+
+Run from the [tested commit 8d05ba7](https://github.com/MLYengineering/catre/tree/8d05ba710664af01bf88b4f943353193972949fa)
+with SciPy, cadquery-ocp and the [pinned Cardis reader](https://github.com/MadManJohnSmith/cardis/blob/231d15444908726dcb8db1e288e9b5adbe409f4b/src/catpart/geometry/export.py).
+The synthetic control in [riser184](https://github.com/MLYengineering/catre/blob/8d05ba710664af01bf88b4f943353193972949fa/tools/riser184.py)
+needs no external CAD input. All eight displays passed all four local
+checks (32/32). The sign depends on the frame. Neither statistic proves
+that the sketch solves or that the stored solid matches the display.
+For an independent authorized CATIA repeat, record all four arc radii in
+the same frame after Update and again after saving and restarting.
+
+```python
+from itertools import combinations
+from math import dist, fsum, hypot, sqrt
+from tools.riser184 import _reference, section_reader, rounded_part, Identity, editor
+from catpart.geometry.export import export_mesh_with_faces
+from examples.interop.mesh_centroid import measure
+
+def xy(a, b, c):
+    x, y, z = a
+    u, v, w = b
+    p, q, r = c
+    det = x*(v*r-w*q) - y*(u*r-w*p) + z*(u*q-v*p)
+    return det*((x+u+p)*(y+v+q) + x*y+u*v+p*q)/120
+
+plan, _ = section_reader.recognize(_reference('before'))
+base, _ = rounded_part.build(plan, identity=Identity(1600000000,7211))
+corners = [(-18.15,-14.5), (-18.15,14.5), (18.15,-14.5), (18.15,14.5)]
+out = {}
+for key in ['', '1'] + [''.join(k) for k in combinations('1234',2)]:
+    changes = {f'round{i}.radius':2.5 for i in key}
+    data = editor.edit_many(base, changes) if key else base
+    _, pts, tris, _ = export_mesh_with_faces(data)
+    m = measure(pts, tris)
+    assert (len(pts),len(tris)) == (248,508)
+    gaps = [min(hypot(x-u,y-v) for x,y,z in pts) for u,v in corners]
+    for i, gap in enumerate(gaps,1):
+        radius = 2.5 if str(i) in key else 2
+        assert abs(gap-radius*(sqrt(2)-1)) < 2e-6
+    moment = fsum(xy(pts[i],pts[j],pts[k]) for i,j,k in tris)
+    out[key] = (m['volume_mm3'],m['centroid_mm'],moment)
+print(out)
+a,b = out['14'],out['23']
+assert abs(a[0]-b[0]) < 1e-8 and dist(a[1],b[1]) < 1e-8
+assert a[2] < 0 < b[2] and abs(a[2]+b[2]) < 1e-7
+assert all(dist(out[k][1],a[1]) > 0.01 for k in ['1','12','13','24','34'])
+```
+
+### What survives restart?
+
+**2 January 2027 · synthetic report check only.** At [ccfbd3f](https://github.com/MLYengineering/catre/blob/ccfbd3f5cc016c306d06ff7bb6e9fd98a5da170f/tools/macro225.py#L1194-L1263),
+the Session 3 draft records a dimension after restart. Its Python
+per-case verdict uses the edit status and the geometric measurements.
+A row marked `held` alone cannot establish that the driving value persisted.
+
+Of 33 cases, 11 specify both old and new numeric values. In these 11,
+start with the expected measurements at each stage. Change only the
+reported dimension after restart. The result remains `held` in 11/11
+with the old value and 11/11 with an unreadable value. In contrast,
+either adding 1 mm³ to the final volume or replacing the restart
+centroid with (100, 100, 100) mm gives `failed` in 11/11 per control.
+For A0 the distinction is a 22 mm solid with a reported 16 mm driver.
+
+For review, check the intended feature and dimension against the target
+at edit, reopen and restart. Treat an unreadable value as unresolved.
+[Cardis #85](https://github.com/MadManJohnSmith/cardis/issues/85) also
+requires parser readback and [#86](https://github.com/MadManJohnSmith/cardis/issues/86#issuecomment-8291297443)
+requires CATIA-made references. The 11 cases provide **zero native
+confirmations** here. This checks only Python dictionaries, with no files,
+macro execution, independent references or evidence of a CATIA fault.
+
+Run with Python from the [tested checkout](https://github.com/MLYengineering/catre/tree/ccfbd3f5cc016c306d06ff7bb6e9fd98a5da170f).
+
+```python
+from tools.macro225 import listed_cases, read_case, target, STATES
+cases = list(listed_cases())
+numeric = [c for c in cases if c.edit and c.edit[2] is not None]
+assert len(cases) == 33 and len(numeric) == 11
+for c in numeric:
+    k = c.key.lower()
+    obs = {k+'.end':'complete', 'f_'+k+'.end':'complete', k+'.edit':'done'}
+    for state in STATES:
+        p = k+'.'+state
+        v, xyz = target(c,state) or (0,None)
+        obs[p+'.volume'] = str(v)
+        if xyz:
+            obs[p+'.cog'] = ' '.join(map(str,xyz))
+        if state != 'opened':
+            obs[p+'.dim'] = str(c.edit[2 if state=='updated' else 3])
+    def result(changes):
+        return read_case(c, {**obs, **changes})['result']
+    d = k+'.fresh.dim'
+    assert result({}) == 'held'
+    assert result({d:str(c.edit[2])}) == 'held'
+    assert result({d:'unreadable'}) == 'held'
+    assert result({k+'.fresh.volume':str(c.after[0]+1)}) == 'failed'
+    assert result({k+'.fresh.cog':'100 100 100'}) == 'failed'
+    print(c.key)
+```
