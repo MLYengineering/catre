@@ -807,7 +807,7 @@ def shut(rows):
 
     def visit(body):
         for s in rows.link(body, '_FtrList') or []:
-            for b in [s] if rows.kind(s) == 'MechanicalTool' else rows.link(s, 'ToolList') or [] if rows.kind(s) in ('Add', 'Remove', 'Intersect') else []:
+            for b in [s] if rows.kind(s) == 'MechanicalTool' else rows.link(s, 'ToolList') or [x for x in [rows.link(s, 'SecondOperand')] if x] if rows.kind(s) in ('Add', 'Remove', 'Intersect') else []:
                 if b not in order and b != body:
                     visit(b)
         order.append(body)

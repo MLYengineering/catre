@@ -38,6 +38,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | tritangent fillets, and planes that follow a round face, an edge, two lines or two planes | missing | in the program. Into a file the fillet goes as one of two edges with the radius it comes to, as CATIA stores design 342. Such a plane goes as the fixed place of its sketch |
 | outlines of arcs alone, openings in what is turned or carried along a path, and outlines with openings beside a further body | refused | written. The rows are those of a Pad with openings, and nothing in them is new to public parts |
 | a pad or pocket up to the next face, where that face is not flat | written as another tree | written with its limit |
+| an intersection of bodies, and a body inside a further body | refused | written. An intersection has the older form all 59 public ones have. A boolean in a further body has the rows of any other, its owner is that body, 25 public designs |
 | the preview picture, [H-099](../formats/h099.md). 197 of 197 public parts have one | none | the part from the corner, 130 by 110, in every file it writes. K5.13 has one too, and CATIA took it |
 | a feature of a foreign file that is not wanted | no way in | switched off in the file, in the two bytes CATIA changes itself. A4 and A5 of the second session were made so |
 | formulas of an opened part, some 350 public designs | their values, without a word | parameters and formulas of the program. Each is taken only if it gives the number the part stores |

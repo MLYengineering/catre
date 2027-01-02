@@ -16,7 +16,7 @@ LINK, LIST = native212.LINK, native212.LIST
 rect = lambda x, y, w, h: dict(points=[[x, y], [x+w, y], [x+w, y+h], [x, y+h]])
 pad = lambda name, profile, a, b, kind='pad', **more: {'kind': kind, 'name': name, 'from': a, 'to': b, 'profile': profile, **more}
 body = lambda name: dict(kind='body', name=name)
-take = lambda kind, name, of: dict(kind=kind, name=name, body=of)
+take = lambda kind, name, of, **more: dict(kind=kind, name=name, body=of, **more)
 side = lambda feature, *at: dict(feature=feature, face='side', **({'at': list(at)} if at else {}))
 top = lambda feature: dict(feature=feature, face='end')
 plan = lambda ops: dict(schema=studio.SCHEMA, name='T', operations=copy.deepcopy(ops))
@@ -32,6 +32,10 @@ DESIGNS = dict(
     beside=[BLOCK, *ROD, body('Left'), pad('Pad.4', rect(100, 0, 10, 10), 0, 10), dict(kind='chamfer', name='Chamfer.1', length=1, edges=[[top('Pad.4'), side('Pad.4', [100, 0], [110, 0])]]),
             body('Right'), pad('Pad.5', rect(-120, 0, 9, 9), 0, 9), pad('Pocket.5', rect(-118, 2, 3, 3), 0, 9, 'pocket'), dict(kind='mirror', name='Mirror.1', plane='YZ'), take('remove', 'Remove.1', 'Body.2')],
     ring=[BLOCK, body('Ring'), pad('Pad.2', dict(circle=[0, 0, 15]), 5, 12), dict(kind='hole', name='Hole.1', x=10, y=0, diameter=3, depth=None), dict(kind='circpattern', name='CircPattern.1', axis='Z', count=5), take('remove', 'Remove.1', 'Ring')],
+    # A head as of a screw: a further body is cut to what it has in common with a third one, goes on, and is then taken.
+    within=[BLOCK, *ROD, body('Body.3'), pad('Pad.3', rect(-6, -6, 12, 12), -5, 40), take('intersect', 'Intersect.1', 'Body.3', into='Body.2'), pad('Pad.4', rect(-3, -3, 6, 6), 25, 40),
+            body('Body.4'), pad('Pad.5', rect(-1, -9, 2, 18), 28, 45), take('remove', 'Remove.1', 'Body.4', into='Body.2'), take('add', 'Add.1', 'Body.2'), pad('Pad.6', rect(-30, -20, 5, 40), 10, 15)],
+    common=[BLOCK, *ROD, take('intersect', 'Intersect.1', 'Body.2')],
 )
 
 
@@ -82,6 +86,14 @@ class Writes(unittest.TestCase):
         beside = native212.Rows(studio.write(plan(DESIGNS['beside'][:6]))[0])
         self.assertEqual((beside.link(2, 'CurrentFeature'), beside.link(2, 'MainTool')), (beside.find('Chamfer.1'), beside.find('PartBody')))
 
+    def test_a_body_within_a_body(self):
+        rows = native212.Rows(self.parts['within'])
+        a, b, c, d = (rows.find(n) for n in ('PartBody', 'Body.2', 'Body.3', 'Body.4'))
+        named = lambda s: [next((f['value'] for f in rows.rows[k]['fields'] if f['name'] == 'MMAlias'), None) for k in rows.link(s, '_FtrList') if rows.kind(k) != 'PRTSketch']
+        self.assertEqual([named(s) for s in (a, b, c, d)], [['Pad.1', 'Add.1', 'Pad.6'], ['Pad.2', 'Intersect.1', 'Pad.4', 'Remove.1'], ['Pad.3'], ['Pad.5']])
+        self.assertEqual([rows.rows[s]['link']['owner'] for s in (b, c, d, rows.find('Intersect.1'), rows.find('Remove.1'))], [2, 2, 2, b, b])
+        self.assertEqual((rows.link(b, 'ResultOUT'), rows.link(rows.find('Intersect.1'), 'SecondOperand')), (rows.find('Remove.1'), c))
+
     @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
     def test_a_further_body_stores_no_solid_and_says_so(self):
         raw = self.parts['beside']
@@ -103,9 +115,14 @@ class Writes(unittest.TestCase):
                 f = table[kind]['fields'][name]
                 self.assertEqual((int(f['type'], 16), int(f['marker'], 16), f.get('tag', '')), (type_, marker, tag), (kind, name))
                 self.assertTrue(state == f['state'] or state in f['state'], (kind, name))
-        # Every public Intersect names its body in SecondOperand. The form with ToolList written here was never seen for it.
+        # Every public Intersect names its body in SecondOperand.
         holds = recipes['recipes']['Intersect']['rows']['the feature']['fields']
         self.assertEqual((list(holds['ToolList']['holds']), holds['SecondOperand']['always']), (['unset'], True))
+        self.assertEqual((recipes['type_records']['Intersect']['R21']['record'], set(holds)), (body224.TYPES['Intersect'], {f[0] for f in body224.OLDER}))
+        for name, type_, marker, tag, _, what in body224.OLDER:
+            f = holds[name]
+            self.assertEqual(([int(x, 16) for x in f['type']], int(f['marker'], 16) & ~16, f.get('tag', '')), ([type_], marker, tag), name)
+            self.assertIn(what if name != 'SecondOperand' else '<solid feature>!ResultOUT', f['holds'])
 
     @unittest.skipUnless(combine196 and place198, 'the rules of H-196 and H-198 are not in this checkout')
     def test_the_checks_see_a_broken_body(self):
@@ -234,7 +251,8 @@ class Plans(unittest.TestCase):
     def test_requests_outside_what_is_known(self):
         add, other = take('add', 'Add.1', 'Body.2'), [body('Body.3'), pad('Pad.3', rect(0, 0, 9, 9), 0, 9)]
         round_ = lambda *faces: dict(kind='fillet', name='F', radius=1, edges=[list(faces)])
-        for ops, why in (([BLOCK, *ROD, take('intersect', 'I', 'Body.2')], 'only in an older form'), ([BLOCK, body('B'), take('add', 'A', 'B')], 'B: the body is empty'), ([BLOCK, body('B')], 'B: the body is empty'),
+        for ops, why in (([BLOCK, *ROD, take('add', 'I', 'Body.2', into='B')], 'B is no further body'), ([BLOCK, *ROD, take('add', 'I', 'Body.2', into='Body.2')], 'is no further body'),
+                         ([BLOCK, *ROD, *other, add, take('remove', 'R', 'Body.3', into='Body.2')], 'Body.2 was taken before'), ([BLOCK, body('B'), take('add', 'A', 'B')], 'B: the body is empty'), ([BLOCK, body('B')], 'B: the body is empty'),
                          ([BLOCK, body('B'), body('C')], 'B: the body is empty'), ([BLOCK, body('B'), dict(BLOCK, kind='pocket', name='P')], 'first operation of a body'), ([BLOCK, body('B'), dict(kind='mirror', plane='XY')], 'first operation of a body'),
                          ([*ROD, add], 'first operation has to be'), ([BLOCK, take('add', 'A', 'Pad.1')], 'no further body'), ([BLOCK, *ROD, take('add', 'A', 'B')], 'no further body'), ([BLOCK, *ROD, add, take('remove', 'R', 'Body.2')], 'was taken before'),
                          ([BLOCK, *ROD, dict(add, keep=1)], 'keep cannot be written'), ([BLOCK, dict(body('B'), color=1)], 'color cannot be written'), ([BLOCK, *ROD, *other, round_(top('Pad.2'), side('Pad.2'))], 'stands in another body'),

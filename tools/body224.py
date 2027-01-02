@@ -2,11 +2,12 @@
 
 The layout is that of H-196 for a part whose bodies are of the kind MechanicalTool, as in every part written here:
 the part owns and lists each body, each body has a chain of its own, ResultOUT of a body leads to its last solid, a
-boolean names its body in ToolList alone. An Intersect is known from public parts in an older form only, with
-SecondOperand, and is read but not written.
+boolean names its body in ToolList alone. An Intersect has an older form in every public part: SecondOperand leads to the
+result of the body, ToolList stays empty, and it owns a row Activity. It is written that way.
 
 In a plan {kind: body} starts a further body and the operations after it belong to it. {kind: add, body: NAME} takes
-that body and leads back to the PartBody, or to the body it names in `into`, which is read and not written.
+that body and leads back to the PartBody, or to the body it names in `into`. In public parts of R20 and later such a
+boolean has the rows of any other, and only its owner is the further body (25 of 25 designs).
 
 Read only, too: features that are switched off (`off`), and what moves the solid of a body as a whole: translate,
 rotate, symmetry and scaling. Nothing here ran in CATIA.
@@ -32,10 +33,18 @@ FIELDS = [
     ['SecondOperand', 0x17, 0xc4, '', 'empty E9 04', 'unset'], ['ResultOUT', 0x17, 0xc8, '', 'link E8', '@.ResultOUT'],
     ['FirstOperand', 0x17, 0xc4, '', 'empty E9 04', 'unset'], ['ResultIN', 0x17, 0xc4, '', 'link E8', '<solid feature>!ResultOUT'],
     ['ToolList', 0x17, 0xe4, 'ToolList', 'link E8', '<MechanicalTool>'], ['FeatureKeep', 0x1c, 0xc0, '', 'value E8', '4']]
+# An Intersect of R21, the same in 11 of 11 public designs of 4 producers. ResultIN and SecondOperand hold a body or feature and its result.
+OLDER = [
+    ['_FtrList', 0x1a, 0xe0, '', 'link E8', 'the rows it owns'], ['ResultOUT', 0x17, 0xc8, '', 'link E8', '@.ResultOUT'],
+    ['FromExternalSpecification', 0x1a, 0xc4, '', 'empty E9 04', 'unset'], ['NewActivity', 0x08, 0xc4, '', 'empty E9 04', 'unset'],
+    ['Activity', 0x17, 0xc4, '', 'link E8', '@.Activity'], ['FirstOperand', 0x17, 0xc4, '', 'empty E9 04', 'unset'],
+    ['ResultIN', 0x17, 0xc4, '', 'link E8', '<solid feature>!ResultOUT'], ['SecondOperand', 0x17, 0xc4, '', 'link E8', '<MechanicalTool>!ResultOUT'],
+    ['ToolList', 0x17, 0xe4, 'ToolList', 'empty E9 04', 'unset']]
 HEAD = '4e29422759f4cb1b4fbe76af2c10df908404000000e6d657ee0666d5119f1900d0b75123110a0000000b26e6dd5de5d311a7870004ac5bfa4cea0f0000'
 OCTETS = {'Add': HEAD+'dfb9a87fc390544387c992d28e1a4e5802000000', 'Remove': HEAD+'a33a6f0b504fe642bd9ace655c2088ad02000000'}
 TYPES = {'Add': '110309dc6411000000e935dc497800000001070000000500092f000000000c00000000000000000000043651544b',
-         'Remove': '110309dc6411000000e935dc4978000000010700000005000930000000000c00000000000000000000043651544b'}
+         'Remove': '110309dc6411000000e935dc4978000000010700000005000930000000000c00000000000000000000043651544b',
+         'Intersect': '110309dc6411000000e935dc4978000000010700000005000931000000000c00000000000000000000043651544b'}
 
 
 # ---------------------------------------------------------------- the plan
@@ -61,30 +70,44 @@ def canonical(ops):
     heads = {op['name']: op for op in ops if op['kind'] == 'body'}
     if not heads:
         return held['']
-    taken, out = set(), []
-    for op in held['']:
-        if op['kind'] in KINDS and op['body'] in heads and op['body'] not in taken:
-            taken.add(op['body'])
-            out += [heads[op['body']], *held[op['body']]]
-        out.append(op)
-    return out+[q for name in heads if name not in taken for q in (heads[name], *held[name])]
+    taken = set()
+
+    def whole(name):
+        out = []
+        for op in held[name]:
+            if op['kind'] in KINDS and op['body'] in heads and op['body'] not in taken:
+                taken.add(op['body'])
+                out += [heads[op['body']], *whole(op['body'])]
+            out.append(op)
+        return out
+    out, inner = whole(''), {op['body'] for mine in held.values() for op in mine if op['kind'] in KINDS}
+    for name in sorted(heads, key=lambda b: b in inner):    # a body that another one takes comes with that one
+        if name not in taken:
+            taken.add(name)
+            out += [heads[name], *whole(name)]
+    return out
 
 
 def step(op, name, out, called):
     """A body or a boolean of a plan in its plain form."""
     at, held = split(out)
     demand(not at or held[at], f'{at}: the body is empty')
-    more = set(op)-{'kind', 'name', 'body'} if op['kind'] != 'body' else set(op)-{'kind', 'name'}
+    more = set(op)-{'kind', 'name', 'body', 'into'} if op['kind'] != 'body' else set(op)-{'kind', 'name'}
     demand(not more, f'{name}: {", ".join(sorted(map(str, more)))} cannot be written for a {op["kind"]}')
     if op['kind'] == 'body':
         return dict(kind='body', name=name)
-    demand(op['kind'] != 'intersect', f'{name}: public parts show an Intersect only in an older form of boolean than the one written here')
     given = str(op.get('body'))
     demand(given not in called or called[given], f'{name}: more than one feature is called {given}')
     body = called.get(given)
     demand(body and body['kind'] == 'body', f'{name}: {given} is no further body')
-    demand(not any(o.get('body') == body['name'] for o in held['']), f'{name}: {given} was taken before')
-    return dict(kind=op['kind'], name=name, body=body['name'])
+    demand(not any(o.get('body') == body['name'] for mine in held.values() for o in mine), f'{name}: {given} was taken before')
+    if not op.get('into'):
+        return dict(kind=op['kind'], name=name, body=body['name'])
+    host = called.get(str(op['into']))
+    demand(host and host['kind'] == 'body' and host is not body, f'{name}: {op["into"]} is no further body')
+    demand(held[host['name']], f'{name}: {op["into"]} holds nothing yet')
+    demand(not any(o.get('body') == host['name'] for mine in held.values() for o in mine), f'{name}: {op["into"]} was taken before')
+    return dict(kind=op['kind'], name=name, body=body['name'], into=host['name'])
 
 
 def reach(op, name, out, called):
@@ -93,9 +116,14 @@ def reach(op, name, out, called):
     if len(held) == 1 or op['kind'] in (*KINDS, 'plane'):
         return out
     demand(held[at] or op['kind'] in ('pad', 'shaft', 'rib'), f'{name}: the first operation of a body has to be a pad, a shaft or a rib')
-    how = {o['body']: o['kind'] for o in held[at] if o['kind'] in KINDS}
-    near = {id(o) for b in (at, *(b for b, k in how.items() if k == 'add')) for o in held[b]}
-    gone = {id(o) for b, k in how.items() if k != 'add' for o in held[b]}
+    near, gone = set(), set()
+
+    def look(b, into):
+        for o in held[b]:
+            into.add(id(o))
+            if o['kind'] in KINDS:
+                look(o['body'], into if o['kind'] == 'add' else gone)
+    look(at, near)
     for ref in _refs(op):
         made = called.get(str(ref.get('feature')))
         demand(made is None or id(made) not in gone, f'{name}: {ref.get("feature")} is in a body that was taken away, and how its faces are named there is not known')
@@ -173,19 +201,25 @@ def _sketches(rows, s):
 def turn(rows, op, before):
     """The plan goes on in another body. before: the last feature so far. Returns the one the next stands behind."""
     from tools import native212
-    if rows.body == rows.main:
-        rows.after = before
+    rows.after = {**getattr(rows, 'after', {}), rows.body: before}      # of each body its last feature
     if op['kind'] == 'body':
         rows.body = rows.find(op['name'])
         return None
-    rows.body = rows.main
+    rows.body = rows.find(op['into']) if op.get('into') else rows.main
     kind, known = KINDS[op['kind']], native212.data()
     known['types'].setdefault(kind, TYPES[kind])
-    row = dict(kind=kind, role=kind, flag=8, position=True, fields=FIELDS)
-    known['kinds'].setdefault(kind, dict(rows={'the feature': row, '.ResultOUT': known['kinds']['Mirror']['rows']['.ResultOUT']}, order=['the feature', '.ResultOUT'], listed=['.ResultOUT'], octets=OCTETS[kind]))
+    older, tool = kind == 'Intersect', rows.find(op['body'])
+    row = dict(kind=kind, role=kind, flag=8, position=True, fields=OLDER if older else FIELDS)
+    made = {'the feature': row, '.ResultOUT': known['kinds']['Mirror']['rows']['.ResultOUT'], **({'.Activity': dict(kind='Boolean', role='Activity', flag=0, position=False, fields=[])} if older else {})}
+    known['kinds'].setdefault(kind, dict(rows=made, order=list(made), listed=[p for p in made if p != 'the feature'], octets=OCTETS.get(kind)))
     features = rows.features()
-    at = rows.make(kind, op['name'], {('the feature', 'ToolList'): [('to', rows.find(op['body']))], ('the feature', 'ResultIN'): None}, {}, [])
-    features.insert(features.index(rows.after)+1, at['the feature'])
+    takes = {('the feature', 'SecondOperand'): ('to', tool, 'ResultOUT')} if older else {('the feature', 'ToolList'): [('to', tool)]}
+    at = rows.make(kind, op['name'], {**takes, ('the feature', 'ResultIN'): None}, {'.Activity': 0} if older else {}, [])
+    if older:
+        switch = rows.rows[at['.Activity']]
+        switch.update(ident=rows.number(), changed=rows.now)
+        switch['parameter'].update(flag=3, number=1)
+    features.insert(features.index(rows.after[rows.body])+1, at['the feature'])
     rows.order(features)
     return at['the feature']
 

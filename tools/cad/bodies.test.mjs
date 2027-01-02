@@ -38,8 +38,8 @@ test('a dress-up reaches an added body and no removed one', () => {
   const c = make('sunk', [...block, ...rod, take('boolremove', 'B2'), { id: 'F', type: 'chamfer', name: 'F', mode: 'angle', angle: 45, length: 1, edges: [foot('P1')] }]).r; assert.match(c.because ?? c.tried[0], /F: one of its faces comes from a body that was taken away/);
 });
 test('what the writer cannot hold is refused or read from the solid, with the reason', () => {
-  const i = make('common', [...block, ...rod, take('boolintersect', 'B2')]).r; assert.equal(i.how, 'solid'); assert.match(i.because, /intersection of bodies cannot be written/); near(i.proof.volume, Math.PI * 25 * 20);
-  const both = make('common beside', [...block, ...rod, take('boolintersect', 'B2'), ...far]).r; assert.equal(both.plan, null); assert.match(both.tried[1], /side by side/);
+  const i = make('common', [...block, ...rod, take('boolintersect', 'B2')]).r; assert.equal(i.how, 'features'); assert.equal(i.plan.operations.at(-1).kind, 'intersect'); near(i.proof.volume, Math.PI * 25 * 20);
+  const both = make('common beside', [...block, ...rod, take('boolintersect', 'B2'), ...far]).r; assert.equal(both.how, 'features');
   const first = make('first', [...rod, take('booladd', 'B2')]).r; assert.equal(first.how, 'solid'); assert.match(first.because, /PartBody starts with a body/);
   const K = new Kernel(oc), doc = { name: 'x', features: rod, parameters: [] }; assert.throws(() => planFor(K, doc, K.build(doc)), /PartBody is empty/);
   const none = make('none', [...block, body('E')]).r; assert.equal(none.how, 'solid'); assert.match(none.because, /E: the body is empty/);

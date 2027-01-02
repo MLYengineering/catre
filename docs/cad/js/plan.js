@@ -232,9 +232,8 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
       if (f.type === 'body' && f.body) { home = f.body; continue; }
       if (f.type === 'body') { held[home = f.id] = []; made = [{ kind: 'body', name: f.name }]; }
       else if (f.type in TAKES) {
-        if (f.into) throw new Error(`${f.name}: a body inside a further body cannot be written yet`);
-        if (f.type === 'boolintersect') throw new Error('an intersection of bodies cannot be written yet');
-        how[f.body] = TAKES[f.type]; made = [{ kind: how[f.body], name: f.name, body: rows[f.body][0].name }];
+        if (f.into && !held[f.into]?.length) throw new Error(`${f.name}: a further body that starts with a body cannot be written yet`);
+        how[f.body] = TAKES[f.type]; made = [{ kind: how[f.body], name: f.name, body: rows[f.body][0].name, ...(f.into && rows[f.into] ? { into: rows[f.into][0].name } : {}) }];
       } else if (f.type === 'pad' || f.type === 'pocket') {
         const sk = state.sketches[f.sketch];
         let [a, b] = seen.range; if (seen.shaped && !open(f)) throw new Error('a limit that is not flat cannot be written yet');
@@ -325,8 +324,9 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
     } catch (e) { if (off) { asleep.push(f.name); continue; } const x = new Error(`${f.name}: ${e.message}`); x.feature = f.id; throw x; }
   }
   // A body stands right before what takes it, one that nothing takes stands at the end.
-  const several = Object.keys(held).length > 1, ops = several ? every.filter(o => o.kind === 'plane') : [], put = id => { if (!held[id].length) throw new Error(`${rows[id][0].name}: the body is empty`); ops.push(rows[id][0], ...held[id]); }, ids = Object.keys(held).slice(1);
-  for (const op of several ? held.main : every) { const id = op.body && ids.find(i => rows[i][0].name === op.body); if (id) put(id); ops.push(op); }
+  const several = Object.keys(held).length > 1, ops = several ? every.filter(o => o.kind === 'plane') : [], ids = Object.keys(held).slice(1),
+    lay = list => { for (const op of list) { const id = op.body && ids.find(i => rows[i][0].name === op.body); if (id) put(id); ops.push(op); } }, put = id => { if (!held[id].length) throw new Error(`${rows[id][0].name}: the body is empty`); ops.push(rows[id][0]); lay(held[id]); };
+  lay(several ? held.main : every);
   for (const f of doc.features) if (f.type === 'body' && held[f.id] && !how[f.id]) put(f.id);
   if (ops.find(o => o.kind !== 'plane')?.kind === 'body') throw new Error('the PartBody starts with a body, and the writer needs a pad, a shaft or a rib of its own there');
   const wanted = said.filter(s => ops.includes(s.op)).map(s => ({ ...s, put: f => { s.op.formulas = { ...s.op.formulas, [s.dimension]: f }; } })), parameters = doc.parameters?.length ? formulated(doc.parameters, scope, wanted) : [];
