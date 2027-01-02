@@ -434,6 +434,8 @@ A fresh clone ran 458 tests with the 40 CAAclean files and FTC-07. There were 44
 
 **Native priority.** The [combined test](docs/ROADMAP.md#next-combined-test) starts with transport of a CATIA-created part. The six incomplete copy trials give no verdict on the edit. Keep generated plates and Studio trees separate.
 
+**[H-253 · Selecting one piece of a divided edge](formats/h253.md).** All 12 synthetic picks follow the edit offline. Opposite arcs between the same walls differ by 1.372060 mm³ in either direction after narrowing the slot. The native order of identifiers and the choice of limits still need a native update test.
+
 **Offline handoff.** Compare original and inferred Hole distances in the [two-file exercise](examples/interop/README.md#hole-position-before-and-after-conversion). Can the converter distinguish a coordinate from an authored constraint in its report? For the eight Pad gaps in [#126](https://github.com/MLYengineering/catre/pull/126), retain the [H-220 correction](https://github.com/MLYengineering/catre/blob/2f642cac20a18c82a16434238dba7806b6ea1a73/formats/h220.md). The R19/R20 sketches differ in 14 of 16 shared elements. For [#87](https://github.com/MLYengineering/catre/pull/87), isolate the sewing step in the [failed bounds check](https://github.com/MLYengineering/catre/blob/44c01eb4416c39e77cd97d6823e3faf9edff2f4c/formats/h218.md) and preserve the strict STEP refusal.
 
 **[Three parallel product routes](docs/PARALLEL.md).** Continue offline.
