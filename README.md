@@ -8,7 +8,9 @@ catre is an experimental, open-source **CATIA V5 R21** reader and writer. Its Py
 
 [**Open catre CAD**](https://mlyengineering.github.io/catre/cad/) · [What it does and what CATIA has confirmed](docs/CAD.md)
 
-Sketch with constraints, build pads, pockets, threaded holes, fillets and patterns, and save a native V5R21 CATPart, a CATIA macro, a FreeCAD or SolidCraft file, STEP or STL. Open FreeCAD, SolidCraft and STEP files and take them to CATIA. Nothing is installed or uploaded. Plates of the tested families are written complete. Other parts are written as a feature tree that CATIA has to build with Update. **No CATIA has opened a part of that second kind yet.**
+Sketch with constraints, build pads, pockets, threaded holes, fillets and patterns, and save a native V5R21 CATPart, a CATIA macro, a FreeCAD or SolidCraft file, STEP or STL, and a dimensioned drawing as PDF or DXF. Open FreeCAD, SolidCraft and STEP files and take them to CATIA. Nothing is installed or uploaded. Plates of the tested families are written complete. Other parts are written as a feature tree that CATIA has to build with Update. **No CATIA has opened a part of that second kind yet.**
+
+It opens CATParts too. **Of 822 public designs it had never seen, 576 came out right**, 70 %: with every feature or as the imported solid they hold, equal to the solid CATIA stored or showed. They come from 42 producers, one of which stands for a quarter. [How that was counted and what stops the others](docs/READING.md#parts-the-program-had-never-seen).
 
 ## What changed on 1 January 2027
 

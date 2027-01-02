@@ -82,8 +82,29 @@ none lost.** 368 with every feature and 242 imported solids. 608 came from one r
 | a sketch with a curve that its outline does not name once | 4 |
 | a move or scaling about something that is no point, a row that does not read | 2 and 2 |
 
-**These counts are of the same 823 designs, and the rules were found while mending just those.** They do not say how well a part of somebody else opens. Corpus asks 822 other public designs now that
-the program has never seen.
+**Since then 627 of the 823**, each design checked alone: picked corners and axes, circles through points, rows and stored solids of newer releases, and rounds that run on until they cut.
+
+## Parts the program had never seen
+
+The rules were found while mending those 823, so their count does not say how well a part of somebody else opens. Corpus asked **822 other public designs, none of which had been opened in the program
+before**, once each, at [c085eb1](https://github.com/MLYengineering/catre/commit/c085eb1), and wrote down beforehand that perhaps half would be right.
+
+| | The 823 worked on | The 822 never seen |
+|---|---:|---:|
+| **right** | 608, 73.9 % | **576, 70.1 %** |
+| with every feature, and as an imported solid | 366 and 242 | 341 and 235 |
+| every feature, but not the same | 4 | 4 |
+| no verdict | 9 | 6 |
+| in part | 89 | 88 |
+| the modeller reports an error | 16 | 15 |
+| no feature is read | 83 | 89 |
+| refused or failed, and no answer in 90 seconds | 3 and 11 | 5 and 39 |
+| right, of those that hold a solid at all | 78.4 % | 74.1 % |
+
+* **One producer stands for a quarter of each list.** With every producer of the same weight it is 59 % of the unseen ones and 62 % of the others.
+* The rules of the format were counted over all public parts, these among them. Only how the program does on them was new.
+* All of them are public. Parts that companies keep to themselves can be different.
+* 411 of the 822 are open now and become work like the others. **The other 411 stay closed**, 274 of them are right, and nobody is told a number or a cause of one of them. So the question can be asked again.
 
 **What came with the count at 81b4ae6:** a UserPattern takes the points it names itself, so a sketch may hold more of them. A Hole without a section drills as `Rev`
 says, and one with a RefPlane starts where its section does. Those were 7 and 8 designs, by the rules Corpus counted, and the stored solid is still asked.
