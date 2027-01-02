@@ -691,7 +691,7 @@ def _opened(raw):
     names, used = {}, {}
     for s, o in doc.objects.items():
         # A solid without a feature stands in the list of a body like one.
-        if 'ResultOUT' not in doc.links[s]['links'] and o['kind'] not in body224.MOVES and 'ShapeFeatureOut' not in doc.links[s]['links'] and not (o['kind'] == 'Solid' and doc.objects.get(doc.owner[s], {}).get('kind') in ('MechanicalTool', 'HybridBody')):
+        if 'ResultOUT' not in doc.links[s]['links'] and o['kind'] not in body224.MOVES and not (o['kind'] == 'GSMLoft' and 'ShapeFeatureOut' in doc.links[s]['links']) and not (o['kind'] == 'Solid' and doc.objects.get(doc.owner[s], {}).get('kind') in ('MechanicalTool', 'HybridBody')):
             continue
         # The name of a solid without a feature stands in its row, as it is (H-256).
         name = base = doc.alias(s) or (o['role'] if o['kind'] == 'Solid' != o['role'] else f'{o["role"]}.{o.get("extra") or 1}')

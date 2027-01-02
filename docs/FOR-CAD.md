@@ -306,6 +306,14 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
 | the path or outline where it is no sketch | the curve has a result of its own, a wire of edges with a spline of class 16, a line or an arc in space. Take its control points | not written | **counted** | 15 | [H-260](../formats/h260.md) |
+
+### loft, removedloft
+
+| Field | Reads as | Write | Level | Designs | Note |
+|---|---|---|---|---|---|
+| GSMLoft with two Sections and no Guides | straight lines from one outline to the other. SectionCurve names the outline, ShapeFeatureIn and ShapeFeatureOut stand for ResultIN and ResultOUT | not written | **counted** | 10 | [H-261](../formats/h261.md) |
+| name of a side | the curve of the last section, then that of the first | not written | **counted** | 10 | [H-261](../formats/h261.md) |
+| BooleanOperation | 2 adds, 3 takes away | not written | **lead** | 1 | [H-261](../formats/h261.md) |
 <!-- end -->
 
 ## Kept up to date

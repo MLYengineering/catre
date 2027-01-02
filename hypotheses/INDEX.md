@@ -292,6 +292,7 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-248 | [What does a curve look like that the specification only gives the length of?](H-248.md) |
 | H-256 | [Can features be written behind an imported solid?](H-256.md) |
 | H-260 | [Is the surface a feature works on stored, so that its kind need not be built?](H-260.md) |
+| H-261 | [How does CATIA join the two outlines of a loft?](H-261.md) |
 | H-249 | [Can the writer of stored solids take balls, free surfaces and edges of any shape?](H-249.md) |
 | H-246 | [What does a formula compute, and how does a part keep it?](H-246.md) |
 | H-237 | [What do the rows of R17 and R18 say, and in which order?](H-237.md) |

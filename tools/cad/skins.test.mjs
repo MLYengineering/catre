@@ -59,3 +59,13 @@ test('a tube along a free curve in pieces, as CATIA stores it', () => {
 test('the area of a free surface is measured finely where it counts', () => {
   const d = skin([sides(30, 20, 10)[1]], 4), K = new Kernel(oc), flat = K.skin(d).shape; near(K.props(flat, true).area, 600, 1e-9); near(K.props(flat).area, 600, 1e-9);
 });
+
+test('a loft between two outlines of a plan is joined by straight lines', () => {
+  const at = z => ({ plane: 'frame', frame: [[0, 0, z], [1, 0, 0], [0, 1, 0]] }), box = (w, d) => ({ points: [[-w, -d], [w, -d], [w, d], [-w, d]], edges: [0, 1, 2, 3].map(() => ['line']) });
+  // A frustum: h/3 (A + B + √AB) for outlines of one shape. A cone by the same formula.
+  for (const [one, two, A, B] of [[box(10, 10), box(5, 5), 400, 100], [{ circle: [0, 0, 4] }, { circle: [0, 0, 3] }, 16 * Math.PI, 9 * Math.PI]]) {
+    const m = built([{ kind: 'loft', name: 'L', sections: [{ plane: 'XY', profile: one }, { ...at(12), profile: two }] }]); assert.deepEqual(m.errors, {}); near(m.K.volume(m.shape, true), 4 * (A + B + Math.sqrt(A * B)), 1e-3);
+  }
+  const c = built([pad(30, 20, 10), { kind: 'removedloft', name: 'L', sections: [{ plane: 'frame', frame: [[15, 10, 0], [1, 0, 0], [0, 1, 0]], profile: box(4, 4) }, { plane: 'frame', frame: [[15, 10, 10], [1, 0, 0], [0, 1, 0]], profile: box(2, 2) }] }]);
+  assert.deepEqual(c.errors, {}); near(c.K.volume(c.shape, true), 6000 - 10 / 3 * (64 + 16 + 32), 1e-3);
+});

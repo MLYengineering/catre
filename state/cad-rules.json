@@ -1257,6 +1257,42 @@
    "producers": null,
    "against": 0,
    "source": "h260"
+  },
+  {
+   "id": "loft-ruled",
+   "operation": "loft, removedloft",
+   "field": "GSMLoft with two Sections and no Guides",
+   "reads": "straight lines from one outline to the other. SectionCurve names the outline, ShapeFeatureIn and ShapeFeatureOut stand for ResultIN and ResultOUT",
+   "writes": "not written",
+   "level": "counted",
+   "designs": 10,
+   "producers": null,
+   "against": 0,
+   "source": "h261"
+  },
+  {
+   "id": "loft-side",
+   "operation": "loft, removedloft",
+   "field": "name of a side",
+   "reads": "the curve of the last section, then that of the first",
+   "writes": "not written",
+   "level": "counted",
+   "designs": 10,
+   "producers": null,
+   "against": 0,
+   "source": "h261"
+  },
+  {
+   "id": "loft-boolean",
+   "operation": "loft, removedloft",
+   "field": "BooleanOperation",
+   "reads": "2 adds, 3 takes away",
+   "writes": "not written",
+   "level": "lead",
+   "designs": 1,
+   "producers": 1,
+   "against": 0,
+   "source": "h261"
   }
  ]
 }
