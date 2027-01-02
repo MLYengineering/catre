@@ -40,7 +40,7 @@ middle and then another button turns as in CATIA. The File menu holds examples.
 | Reference | planes at an offset or an angle, between two planes, tangent to a round face, normal to an edge, through two lines or a circle, origin planes and axes |
 | Design | parameters and formulas in every value, feature tree with edit, rename, deactivate, reorder and work object, undo, mass and inertia, measuring, sections |
 | Opens | its own designs, CATPart (pads, pockets, holes and the features it writes, otherwise [its stored solid](../formats/h206.md)), FreeCAD, SolidCraft, STEP |
-| Saves | its own designs, CATPart, CATIA macro, FreeCAD, SolidCraft, STEP, STL, picture |
+| Saves | its own designs, CATPart, CATIA macro, FreeCAD, SolidCraft, STEP, STL, picture, [drawing](#drawings) as PDF, DXF and SVG |
 
 ## Two routes to a CATPart
 
@@ -113,6 +113,15 @@ whole has not run there. The tests check its structure and that every member it 
 the automation interfaces as listed by pycatia 0.11.1. Patterns of a whole body and of holes
 with several positions, fillets with two radii and limits that are not flat are refused.
 
+## Drawings
+
+**File, Drawing** makes a sheet of the part ([drawing.js](cad/js/drawing.js)): front, top and side in first or third angle, a picture from the corner, hidden
+edges, centre lines, a section at any place, a frame and a title block. Sheet and scale follow the size of the part or are chosen. The dimensions come from the
+faces: overall sizes, steps and the places of holes from one edge, diameters, radii and threads, each once. A turned part has its diameters side by side and
+its holes on their circle. What finds no room is counted below the preview. It saves PDF, SVG and DXF (R12, lengths on the paper). Two other readers, ezdxf and MuPDF,
+open the files without a complaint. CATIA imports DXF as a drawing, and no such file was tried there. Dimensions cannot be moved or added by hand yet, and tolerances and
+surface marks are missing.
+
 ## FreeCAD
 
 A Part Design body is read with its sketches, constraints and features, and each feature is
@@ -180,7 +189,7 @@ The [two-hole comparison](../examples/interop/README.md#hole-position-before-and
 - A pattern of several features goes place by place, as the copies in public parts are chained. FreeCAD and
   SolidCraft go feature by feature. Where that gives another solid, the FreeCAD file gets separate features
   and SolidCraft refuses.
-- No assemblies and no drawings.
+- No assemblies.
 
 ## From the command line
 

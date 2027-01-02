@@ -59,6 +59,32 @@ shown to be right.** Three are not the same and nine have no verdict. In part 91
 28b6781 and none lost: imported solids as thin as CATIA works, the finished sketch that CATIA keeps ([H-248](../formats/h248.md)), and names of faces. What was right at e863867 was not
 asked again after the last two changes.
 
+**2 January 2027, [#179](https://github.com/MLYengineering/catre/pull/179) to [#186](https://github.com/MLYengineering/catre/pull/186), all 823 asked again from the start: 610 are shown to be right, 27 more than before and
+none lost.** 368 with every feature and 242 imported solids. 608 came from one run, and two more with #186, which mended them.
+
+| | 87a5ed0 | Now |
+|---|---:|---:|
+| **right** | 583 | **610** |
+| every feature, but not the same | 3 | 4 |
+| no verdict, nothing readable to compare | 9 | 9 |
+| in part | 91 | 89 |
+| the modeller reports an error | 36 | 14 |
+| no feature is read | 85 | 83 |
+| refused, or no answer in 90 seconds | 16 | 14 |
+
+**At least 40 of the 213 that are left hold no solid at all**, only wireframe, surfaces or a sketch. What alone stands in the way of the others, by the number of designs:
+
+| Only reason | Designs |
+|---|---:|
+| a cut by a surface that is not read | 17 |
+| a fillet or chamfer that does not fit on its edges | 9 |
+| a face or an edge without a name that is known | 5 |
+| a sketch with a curve that its outline does not name once | 4 |
+| a move or scaling about something that is no point, a row that does not read | 2 and 2 |
+
+**These counts are of the same 823 designs, and the rules were found while mending just those.** They do not say how well a part of somebody else opens. Corpus asks 822 other public designs now that
+the program has never seen.
+
 **What came with the count at 81b4ae6:** a UserPattern takes the points it names itself, so a sketch may hold more of them. A Hole without a section drills as `Rev`
 says, and one with a RefPlane starts where its section does. Those were 7 and 8 designs, by the rules Corpus counted, and the stored solid is still asked.
 
