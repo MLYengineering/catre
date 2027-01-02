@@ -985,7 +985,7 @@ def shut(rows):
         rows.rows[s]['closing'] = rows.stamp()
 
 
-def extend(raw, ops, more=None):
+def extend(raw, ops, more=None, current=None):
     """The features the older writers leave out, each at its place, then the marks of a part that waits for an Update.
 
     `raw` holds every Pad, Pocket and Hole of `ops`, and a Pad or Pocket in place of each Shaft and Groove.
@@ -1035,7 +1035,7 @@ def extend(raw, ops, more=None):
             count = f['seen'] if f else 1020
             rows.put(before, 'NewActivity', 8, 0xc4, '', 'value E8', 0)['seen'] = count+1
     native(rows)
-    first = body224.close(rows, before)
+    first = body224.close(rows, rows.find(current) if current else before)      # what stands behind the work object stays listed and chained
     if more:
         more(rows)
     shut(rows)

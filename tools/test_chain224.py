@@ -310,8 +310,7 @@ class Chain(unittest.TestCase):
         next(l for l in links if l[0] == 'CurrentFeature')[1] = raw.find('Pocket.1')
         back, notes = raw.read()
         self.assertEqual((back['current'], len(back['operations']), notes), ('Pocket.1', 3, []))
-        with self.assertRaisesRegex(studio.Refused, 'work object'):
-            studio.write(back)
+        self.assertEqual(studio.read(studio.write(back)[0])[0]['current'], 'Pocket.1')
         next(l for l in links if l[0] == 'CurrentFeature')[1] = raw.rows.body
         self.assertNotIn('current', raw.read()[0])
 

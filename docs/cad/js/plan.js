@@ -412,7 +412,9 @@ export function fromFeatures(K, doc, built, follow = true, limits = follow) {
   // The PartBody can be empty or begin with a body. What it begins with is taken over as it is: CATIA calls that an Assemble.
   if (several && held.main[0]?.body && held.main[0].kind !== 'add') throw new Error(`${held.main[0].name}: there is nothing in the PartBody yet to work on`);
   const wanted = said.filter(s => ops.includes(s.op)).map(s => ({ ...s, put: f => { s.op.formulas = { ...s.op.formulas, [s.dimension]: f }; } })), parameters = doc.parameters?.length ? formulated(doc.parameters, scope, wanted) : [];
-  return { schema: 'catre.plan/1', name: doc.name || 'Part', ...(parameters.length ? { parameters } : {}), operations: ops, ...(left.length ? { left } : {}), ...(asleep.length ? { asleep } : {}) };
+  // The feature CATIA works on, where others follow (`current`). It is one of the PartBody with rows of its own, so a sketch or a plane there stands for the one before.
+  let current = null; if (doc.current) { const i = doc.features.findIndex(f => f.id === doc.current); for (let k = i; k >= 0 && !current; k--) { const g = doc.features[k], r = rows[g.id]; if (r?.length && g.type !== 'body' && !g.suppressed && lives[g.id] === 'main') current = r.at(-1).name; } if (!current) throw new Error('the work object is no feature of the PartBody'); if (current === held.main.at(-1)?.name) current = null; }
+  return { schema: 'catre.plan/1', name: doc.name || 'Part', ...(current ? { current } : {}), ...(parameters.length ? { parameters } : {}), operations: ops, ...(left.length ? { left } : {}), ...(asleep.length ? { asleep } : {}) };
 }
 const sk2 = (state, f) => state.sketches[f.sketch].frame;
 function turn(axis, deg) {

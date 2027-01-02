@@ -36,11 +36,12 @@ const calls = {
   },
   step({ name }) { return K.step(K.together(solids().map(([, b]) => b)), name); },
   mesh({ tol }) { const m = K.meshes(solids(), tol); return { positions: m.positions, indices: m.indices }; },
-  plan({ simple } = {}) {
+  // `upto` features are shown, because the work object stands there. All are written, and the file says which one it is.
+  plan({ simple, upto } = {}) {
     const b = K.build(doc), bad = Object.values(b.errors)[0];
     built = b; solids(b);
     if (bad) throw new Error(`A feature is not built: ${bad}`);
-    return planFor(K, doc, b, simple);
+    return planFor(K, upto ? { ...doc, current: doc.features[upto - 1]?.id } : doc, b, simple);
   },
   // The finished shape as plain data, for a CATPart with one solid and no feature.
   neutral() {

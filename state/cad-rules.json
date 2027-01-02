@@ -58,16 +58,6 @@
    "refusal": "a constraint outside `KEPT`",
    "evidence": "15 kinds with their complete rows",
    "rule": "sketch-constraints"
-  },
-  {
-   "refusal": "a work object before later features",
-   "evidence": "`CurrentFeature` and the display name it, all else stays listed, chained and built",
-   "rule": "work-object"
-  },
-  {
-   "refusal": "an imported solid",
-   "evidence": "in the specification one `Solid` owned by the body. The stored solid itself: `body232.write` for planes, cylinders, cones and tori. Nobody has joined the two yet",
-   "rule": "import"
   }
  ],
  "rules": [
@@ -607,10 +597,10 @@
    "id": "fillet-run-on",
    "operation": "fillet",
    "field": "a round whose end meets another round",
-   "reads": "it runs on until it meets that round and both are cut where they cross. Open CASCADE stops it at the flat face before and leaves a small flat piece",
+   "reads": "it runs on until it meets that round and both are cut where they cross. Open CASCADE stops it at the flat face before and leaves a small flat piece. Only where its end lies at flat faces: at an earlier round it stops (design 246)",
    "writes": "nothing to write, the modeller differs",
    "level": "lead",
-   "designs": 1,
+   "designs": 2,
    "producers": null,
    "against": 0,
    "source": "h199"

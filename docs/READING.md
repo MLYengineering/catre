@@ -129,16 +129,13 @@ constraints of sketches, [#148](https://github.com/MLYengineering/catre/pull/148
 A part that opens with every feature can be changed and written again. Of the **366 public designs of the 823 that open so and right**, Corpus wrote each into a new CATPart,
 read that and built it once more.
 
-| 2 January 2027 | Morning | With shared faces | With Shafts and bodies |
-|---|---:|---:|---:|
-| **its own tree, and the same solid** | 249, 68 % | 258, 70 % | **298, 81 %** |
-| another tree, the same solid | 15 | 13 | 8 |
-| its own tree, but another solid | 5 | 5 | 5 |
-| not written, with the reason | 87 | 80 | 53 |
-| the check failed or took too long | 10 | 10 | 2 |
+| 2 January 2027 | Morning | Shared faces | Shafts and bodies | Pieces of edges | Features on an imported solid |
+|---|---:|---:|---:|---:|---:|
+| **its own tree, and the same solid** | 249, 68 % | 258, 70 % | 298, 81 % | 307, 84 % | **321, 88 %** |
 
-Edges of holes and grooves, pieces of divided edges, and rounds beside other rounds are written since then and not counted yet. First among the other reasons stands an imported solid
-among features, 16 designs.
+In the last count each of the 366 was asked alone, and none that was right before is wrong now. **What stands first against the other 45:** an edge that its two faces do not tell from
+another (5), another volume after the rebuild (5), a face that is no side of an outline (3), a pattern of a pattern (3), a move of the whole solid (3), then two or one each. Two of them,
+where CATIA works on a feature before the last one, are written since then and not counted yet.
 
 **Nearly all of these files hold a feature tree that CATIA has to build with Update, and no CATIA has opened one.** Some of them name the two faces of an edge in an order that is a
 convention of this program, because public parts show no rule. [What is written and what is not](CAD-GAPS.md#writing-what-was-read).

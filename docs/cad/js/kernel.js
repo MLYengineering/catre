@@ -1177,14 +1177,15 @@ export class Kernel {
   // A cut or what two solids share, null where nothing is left.
   met(kind, one, two, id) { try { return this.combined(kind, one, [two], id); } catch { return null; } }
   // Two hollow rounds that end beside each other, each at a wall the other one lies on. CATIA carries both on until they cut, and the modeller stops at the wall
-  // (Corpus, design 269). What lies within both is added.
+  // (Corpus, design 269). What lies within both is added. Where an end lies at a round face, of an earlier round say, it stops there (Corpus, design 246).
   runOn(body, picked, made, r, id) {
     const t = this.topology(body), rows = picked.filter(k => { const q = t.sides[k]; return t.edgeInfo[k].kind === 'line' && q.length === 2 && q.every(i => t.faceInfo[i].kind === 'plane') && Math.abs(dot(t.faceInfo[q[0]].n, t.faceInfo[q[1]].n)) < 1e-9; }), more = [], on = (i, p) => Math.abs(dot(sub(p, t.faceInfo[i].at), t.faceInfo[i].n)) < 1e-6; if (rows.length < 2) return made;
     const strip = k => { const { p1, p2, at } = t.edgeInfo[k], [n, m] = t.sides[k].map(i => t.faceInfo[i].n), d = unit(sub(p2, p1)), o = sub(p1, mul(d, 2 * r)), w = new this.oc.BRepBuilderAPI_MakeWire(), P = [o, add(o, mul(n, r)), add(o, mul(m, r))], line = (u, v) => w.Add(new this.oc.BRepBuilderAPI_MakeEdge(this.pnt(u), this.pnt(v)).Edge()), mid = add(o, mul(add(n, m), r * (1 - Math.SQRT1_2))); void at;
       line(P[0], P[1]); w.Add(new this.oc.BRepBuilderAPI_MakeEdge(new this.oc.GC_MakeArcOfCircle(this.pnt(P[1]), this.pnt(mid), this.pnt(P[2])).Value()).Edge()); line(P[2], P[0]); const s = new this.oc.BRepPrimAPI_MakePrism(new this.oc.BRepBuilderAPI_MakeFace(w.Wire(), true).Face(), this.vec(mul(d, dist(p1, p2) + 4 * r)), false, true).Shape(), shape = this.volume(s) < 0 ? s.Reversed() : s; return { shape, names: this.faces(shape).map(() => `${id}:(${this.edgeNames(body, k).join('|')})`) }; };
+    const level = p => t.faces.every((f, i) => t.faceInfo[i].kind === 'plane' || !this.touches(f, p, 1e-4));
     try {
       rows.forEach((h, i) => rows.slice(i + 1).forEach(k => { const [e, g] = [h, k].map(x => t.edgeInfo[x]); if (Math.abs(dot(e.d, g.d)) > 1e-9) return;
-        for (const p of [e.p1, e.p2]) for (const q of [g.p1, g.p2]) { const w = dist(p, q); if (w > 1e-5 && w < r && t.sides[k].some(j => on(j, p)) && t.sides[h].some(j => on(j, q)) && this.bend(body, h) === 1 && this.bend(body, k) === 1) more.push([h, k]); } }));
+        for (const p of [e.p1, e.p2]) for (const q of [g.p1, g.p2]) { const w = dist(p, q); if (w > 1e-5 && w < r && level(p) && level(q) && t.sides[k].some(j => on(j, p)) && t.sides[h].some(j => on(j, q)) && this.bend(body, h) === 1 && this.bend(body, k) === 1) more.push([h, k]); } }));
       if (!more.length) return made; const tools = more.flatMap(([h, k]) => this.pieces(this.combined('Cut', this.combined('Common', strip(h), [strip(k)], id), [made], id))).filter(p => this.bulk(p, true) > 1e-9); if (!tools.length) return made;
       const both = this.boolean('Fuse', made, tools, id); return this.sound(both) && this.explore(both.shape, 'SOLID').length === 1 ? both : made;
     } catch { return made; }

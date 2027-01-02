@@ -51,7 +51,7 @@ export function back(plan, solid = null, bodies = solid?.bodies) {
   const made = settle(K, plan, stored, loose, bodies);
   if (!made.shape || Object.keys(made.errors).length) return { way: 'not built' };
   const source = made.judged && made.by ? made.same : null;
-  const doc = { name: 'T', features: made.features, parameters: [] }, built = K.build(doc), r = planFor(K, doc, built);
+  const doc = { name: 'T', features: made.features, parameters: [], ...(made.upto ? { current: made.features[made.upto - 1].id } : {}) }, built = K.build(doc), r = planFor(K, doc, built);
   let why = r.how === 'features' ? null : r.because || r.tried[0];
   if (!r.plan) return { way: 'none', source, why: plain(why) };
 
