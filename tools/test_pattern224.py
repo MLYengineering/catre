@@ -136,6 +136,21 @@ class Writes(unittest.TestCase):
             self.assertEqual(len(studio.agrees(a, b)), 1, change)
 
 
+class Inside(unittest.TestCase):
+    def test_a_feature_behind_the_first_place_is_read_and_not_written(self):
+        # *Position of object in pattern*: `i` and `j` of a RectPattern, `AngularPosition` of a CircPattern, counted from 1.
+        row = dict(kind='rectpattern', name='R', axis='X', sense=1, count=3, step=10)
+        raw = studio.write(plan([BLOCK, HOLE, row]), 'specification')[0]
+        self.assertNotIn('at', studio.read(raw)[0]['operations'][2])
+        back, notes = studio.read(changed(raw, 'R', 'i', value=2))
+        self.assertEqual((back['operations'][2]['at'], notes), ([2, 1], []))
+        self.assertEqual(len(studio.read(changed(raw, 'R', 'i', value=4))[1]), 1)
+        with self.assertRaisesRegex(studio.Refused, 'at cannot be written'):
+            studio.write(back)
+        raw = studio.write(plan([BLOCK, HOLE, dict(kind='circpattern', name='R', axis='Z', count=3, step=40)]), 'specification')[0]
+        self.assertEqual(studio.read(changed(raw, 'R', 'AngularPosition', value=3))[0]['operations'][2]['at'], 3)
+
+
 class Refuses(unittest.TestCase):
     def test_requests_outside_what_is_known(self):
         for op, why in ((row(axis='Z'), 'direction is X or Y'), (row(sense=0), 'sense is 1 or -1'), (row(step=-5), 'step'), (row(step=None), 'step'), (row(count=1), 'instances'), (row(count2=2), 'second direction has an axis'), (row(dir2=[1, 0, 0], count2=2, step2=5), 'y beside x, or z'), (row(dir2=[0, .6, .8], count2=2, step2=5), 'along an axis'), (row(dir2=[0, 1, 0], count2=1, step2=5), '2 instances'), (row(dir2=[0, 1, 0], count2=2), 'second step'),
@@ -210,7 +225,7 @@ class Reads(unittest.TestCase):
 
     def test_what_is_not_known_is_named(self):
         raw, turn = made(DESIGNS['x']), made(DESIGNS['full'])
-        cases = [(changed(raw, 'R', 'Nu', value=2), 'not its first place'), (changed(raw, 'R', 'Nb1', value=1), 'one place only'), (changed(raw, 'R', 'AngleXY', value=10), 'turned as a whole'),
+        cases = [(changed(raw, 'R', 'Nu', value=2), 'counted in a way'), (changed(raw, 'R', 'Nb1', value=1), 'one place only'), (changed(raw, 'R', 'AngleXY', value=10), 'turned as a whole'),
                  (self.led(raw, 'R', 'Line1', 'H'), 'the place of what it refers to'),
                  (changed(turn, 'C', 'RadialNumber', value=2), 'several rings'), (changed(turn, 'C', InstanceRotation=0), 'keep their direction')]
         for part, why in cases:

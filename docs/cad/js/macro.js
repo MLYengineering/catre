@@ -153,14 +153,14 @@ export function macroFor(K, doc, built) {
         const [a, b] = seen.dirs, ids = f.features?.length ? f.features : null; if (late) { copies(seen.shifts.map(s => p => add(p, s))); return; }
         if (!ids) throw new Error(`${f.name}: a pattern of the whole body is not written to a macro yet`);
         ids.forEach((id, k) => { const g = doc.features.find(x => x.id === id), w = k ? `${v}_${k + 1}` : v, many = state.seen[id]?.at?.length > 1; if (many) throw new Error(`${f.name}: a pattern of a hole with several positions is not written to a macro yet`);
-          const o = cross(a.d, Math.abs(a.d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]); say(`Set ${w} = Solid.AddNewRectPattern(${at.get(id)}, ${a.n}, ${b?.n || 1}, ${n(a.s)}, ${n(b?.s || 10)}, 1, 1, Ref(${line([0, 0, 0], a.d)}), Ref(${line([0, 0, 0], b ? b.d : o)}), True, True, 0.0)`); named(w, { name: k ? `${f.name}_${k + 1}` : f.name }); void g; });
+          const o = cross(a.d, Math.abs(a.d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]); say(`Set ${w} = Solid.AddNewRectPattern(${at.get(id)}, ${a.n}, ${b?.n || 1}, ${n(a.s)}, ${n(b?.s || 10)}, ${seen.inside?.[0] || 1}, ${seen.inside?.[1] || 1}, Ref(${line([0, 0, 0], a.d)}), Ref(${line([0, 0, 0], b ? b.d : o)}), True, True, 0.0)`); named(w, { name: k ? `${f.name}_${k + 1}` : f.name }); void g; });
         say('Part.Update'); return;
       }
       case 'circpattern': {
         if (!f.features?.length) throw new Error(`${f.name}: a pattern of the whole body is not written to a macro yet`);
         if (late) { const x = seen.axis, k = x.d; copies(seen.turns.map(a => p => { const r = a * Math.PI / 180, w = sub(p, x.o); return add(x.o, add(add(mul(w, Math.cos(r)), mul(cross(k, w), Math.sin(r))), mul(k, dot(k, w) * (1 - Math.cos(r))))); })); return; }
         f.features.forEach((id, k) => { const w = k ? `${v}_${k + 1}` : v; if (state.seen[id]?.at?.length > 1) throw new Error(`${f.name}: a pattern of a hole with several positions is not written to a macro yet`);
-          const x = line(seen.axis.o, seen.axis.d); say(`Set ${w} = Solid.AddNewCircPattern(${at.get(id)}, 1, ${seen.turns.length + 1}, 20.0, ${n(seen.step)}, 1, 1, Ref(Point3(${xyz(seen.axis.o)})), Ref(${x}), False, 0.0, True)`); named(w, { name: k ? `${f.name}_${k + 1}` : f.name }); });
+          const x = line(seen.axis.o, seen.axis.d); say(`Set ${w} = Solid.AddNewCircPattern(${at.get(id)}, 1, ${seen.turns.length + 1}, 20.0, ${n(seen.step)}, 1, ${seen.inside?.[0] || 1}, Ref(Point3(${xyz(seen.axis.o)})), Ref(${x}), False, 0.0, True)`); named(w, { name: k ? `${f.name}_${k + 1}` : f.name }); });
         say('Part.Update'); return;
       }
       default: base(f, v); return;
