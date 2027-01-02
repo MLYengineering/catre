@@ -1,8 +1,11 @@
 """H-240. The body of K5.13 with every number left out that the short records leave out, and read back."""
 from dataclasses import replace
+from math import pi
 from pathlib import Path
 from struct import pack, unpack_from
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from tools import brep206 as b, short240 as s
 
@@ -102,6 +105,28 @@ class Planes(unittest.TestCase):
         for d in (b'', b'\x08', b'\x08\xef', b'\x08\xef\x3d', b'\x08\xef\x1d'+doubles(1.), b'\x08\xee\x1d', b'\x08\xff\x1d', b'\x64\xef'+doubles(0., 1., 0., 1.), b'\xd4\xef'):
             with self.subTest(d=d.hex()), self.assertRaises(b.Open):
                 s.plane(d)
+
+
+class Newer(unittest.TestCase):
+    """What R30 writes shorter still."""
+    def test_the_end_of_an_edge_in_a_chain_of_ties(self):
+        work = s.Widen(None)
+        work.kept = {1: (0., 5.), 2: (1., 6.), 3: (-2., 2.), 4: (7., 9.), 5: (3., 4.)}
+        for code, more, want in ((0x85, (1,), (6., 6., 2., 7.)), (0x8a, (2, 1), (1., 1., -2., 9., 3.))):
+            made = work.station([1, 2, 3, 4, 5][:3+len(more)], bytes([code, *more]))
+            self.assertEqual([unpack_from('<dB', made, 9*k) for k in range(len(want))], [(x, 5) for x in want])
+        for d in (b'\x85', b'\x85\3', b'\x15\1', b'\x85\1\1'):
+            with self.assertRaises(b.Open):
+                work.station([1, 2, 3, 4], d)
+
+    def test_where_a_wall_has_no_start(self):
+        """A ball from pole to pole and an endless wall: what is left out is 0. A plane and a wall with a start keep theirs."""
+        record = SimpleNamespace(kind=b.LINE, tag=9, data=b'\5\x12'+doubles(1, 2))
+        for kind, domain, want in ((b.SPHERE, (0, 7, -pi/2, pi/2), 0), (b.CYLINDER, FAR, 0), (b.CYLINDER, (0, 7, 3, 4), 3), (b.PLANE, None, -1e7)):
+            own = SimpleNamespace(kind=kind, domain=domain, scale=(1., 1.))
+            with patch.object(s.b, 'surface', lambda *_: own):
+                made = s.Widen(SimpleNamespace(get=lambda tag: own)).record(record)
+            self.assertEqual(unpack_from('<3d', made, 2), (want, 1, 2))
 
 
 class Whole(unittest.TestCase):

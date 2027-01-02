@@ -368,5 +368,29 @@ class Strips(unittest.TestCase):
             self.same(brep206.Surface(1, kind, (1., 2., 3.), x, y, z, float(radius), float(minor), .4, (7., 2.)), (-3., 0., 1.1, 20.), .9)
 
 
+class Rails(unittest.TestCase):
+    """Class 16, a curve in space that an extrusion carries on."""
+    poles = tuple((float(k), k*k*.5, 3.-k) for k in range(6))
+
+    def made(self, lo=0., hi=2., one=1.):
+        return pack('<3B2dB18d2B4d2B', 21, 9, 12, 1., 3., 1, *(x for p in self.poles for x in p), 5, 5, lo, hi, one, 0., 0, 7)
+
+    def test_it_is_read_and_carried_on(self):
+        c = ff.rail(b.Record(1, 0x16, 0, 0, 0, 0, self.made()))
+        self.assertEqual((c.span, c.at(1.)), ((1., 3.), self.poles[0]))
+        for x, y in zip(c.at(3.), self.poles[-1]):
+            self.assertAlmostEqual(x, y)
+        wall = ff.Swept(2, 0x2c, ff.Space(), c, (1, 3, -1e7, 1e7), way=(0., 0., 1.))
+        here, du, dv = wall.derive(2., 4.)
+        self.assertEqual((here[:2], here[2]-c.at(2.)[2], dv), (c.at(2.)[:2], 4, (0., 0., 1.)))
+        step = [(y-x)/2e-5 for x, y in zip(wall.at(2-1e-5, 4.), wall.at(2+1e-5, 4.))]
+        self.assertLess(max(abs(x-y) for x, y in zip(step, du)), 1e-6)
+
+    def test_other_forms_are_refused(self):
+        for d in (self.made()[:-1], self.made(one=2.)):
+            with self.assertRaises(b.Open):
+                ff.rail(b.Record(1, 0x16, 0, 0, 0, 0, d))
+
+
 if __name__ == '__main__':
     unittest.main()

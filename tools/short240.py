@@ -4,6 +4,7 @@ Many parts after R21 and some that say R17 leave out every number that follows f
 its surface ends, an end of an edge that is the end of its curve, an axis that is 0 or 1. `widen` puts them back. What is
 not understood stays as it is, and brep206 then refuses it."""
 from dataclasses import replace
+from math import pi
 from struct import error as StructError, pack, unpack, unpack_from
 
 from tools import brep206 as b
@@ -135,6 +136,11 @@ class Widen:
     def station(self, names, d):
         """Two bits for each curve, the last one lowest: 1 its end, 2 its start, 0 a value. Bit 7: the first is as the second."""
         n, code = len(names), d[0]
+        if n > 3:
+            # A chain of ties: the first byte is that of its first three, and one more stands for each further curve, 1 its start and 2 its
+            # end. Seen only without a value, in R30.
+            need(len(d) == n-2 and code in (0x85, 0x8a) and all(x in (1, 2) for x in d[1:]), 'short station')
+            return self.station(names[:3], d[:1])+b''.join(pack('<dB', self.limits(name)[x-1], 5) for name, x in zip(names[3:], d[1:]))
         need(n in (2, 3), 'short station')
         ways = [code >> 2*(2-k) & 3 for k in range(n)]
         need(3 not in ways and not (n == 2 and code & 3) and not code & 0x40, 'short station')
@@ -174,7 +180,13 @@ class Widen:
             if self.book.get(support).kind == 0x38:           # seen twice, in one part: the fixed number is 0, not the domain's
                 need(rest[0] & 12 == (0 if rest[0] & 3 else rest[0] & 8), 'short line')
                 return d[:i]+line(rest, (0.,)*4)
-            return d[:i]+line(rest, b.surface(self.book, support).domain or REACH)
+            own = b.surface(self.book, support)
+            domain = own.domain or REACH
+            # A ball states its domain from pole to pole and an endless wall from -1e7. What a line leaves out at that start is 0, the
+            # equator or the height of the profile. Seen in two parts of R30, 15 lines. The frame of a plane does lie at -1e7.
+            if own.kind == b.SPHERE and abs(domain[2]+pi/2*own.scale[1]) < 1e-9 or own.kind != b.PLANE and domain[2] <= REACH[2]:
+                domain = *domain[:2], 0., domain[3]
+            return d[:i]+line(rest, domain)
         if r.kind == b.CIRCLE:
             _, i = b.refs(r, 1)
             rest = d[i:]

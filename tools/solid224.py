@@ -477,7 +477,7 @@ def bends(s, way=0):
             return 1, []
         if p.kind == JET:
             return 5 if straight else 7, [(k, 2) for k in p.knots]
-        if p.kind == 0x21:
+        if p.kind in (0x21, freeform216.RAIL):
             return max(p.degree, 1 if straight else 7), [(k, max(0, p.degree-p.flat.count(k))) for k in p.knots]
         return 7, []
     raise Open(f'surface class {s.kind:02x}')
