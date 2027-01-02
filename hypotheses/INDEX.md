@@ -1,7 +1,5 @@
 # Hypothesis index
 
-M4 · [H-259 · Can two editors agree on a value while leaving different update states?](H-259.md)
-
 M5 and M6 · [H-242 · Can a middle Pocket drive a complete reduction stand-off?](H-242.md)
 
 M5 and M6 · [H-238 · Can one chain keep independent straight and diagonal slots?](H-238.md)
@@ -90,6 +88,8 @@ Parallel investigation · [H-131 · A pending radius on generated K5.13](H-131.m
 Parallel investigation · [H-124 · Score the frozen file predictions on the first native twin](H-124.md)
 
 This directory contains the working notes for the investigations listed below except H-009, which is an open index entry. Numbers are claimed in [issue 18](https://github.com/MLYengineering/catre/issues/18) before their first commit. Earlier notes are in German. Use the English register for summaries, evidence and links.
+
+M4 · [H-259 · Can two editors agree on a value while leaving different update states?](H-259.md)
 
 Area A · [H-165 · Independent public pending edits and product ID collisions](H-165.md)
 
