@@ -93,5 +93,5 @@ if (process.argv[1]?.endsWith('back.mjs')) {
   const [first, ...rest] = process.argv.slice(2), tell = (part, f) => { let r; try { r = f(); } catch (e) { r = { way: 'failed', why: plain(e?.message || e) }; } console.log(JSON.stringify({ part, ...r })); };
   if (first === '--sum') console.log(summary(readFileSync(0, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l))));
   else if (first === '--steps') for (const [name, d] of Object.entries(JSON.parse(readFileSync(rest[0], 'utf8')))) tell(name, () => back({ operations: d.ops || d }));
-  else [first, ...rest].filter(Boolean).forEach((file, i) => tell(i + 1, () => { const d = readPart(file); if (!d.plan?.operations.length) return { way: 'no feature' }; if (d.notes.length) return { way: 'in part' }; return back(d.plan, d.solid); }));
+  else [first, ...rest].filter(Boolean).forEach((file, i) => tell(i + 1, () => { const d = python(READ, '', file); if (!d.plan?.operations.length) return { way: 'no feature' }; if (d.notes.length) return { way: 'in part' }; return back(d.plan, d.solid, d.solid?.bodies); }));
 }
