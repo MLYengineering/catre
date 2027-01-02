@@ -53,10 +53,16 @@ export class Kernel {
   }
 
   value(x, scope) { return evaluate(x, scope); }
-  props(shape) {
-    const g = new this.oc.GProp_GProps(), a = new this.oc.GProp_GProps();
-    this.oc.BRepGProp.VolumeProperties(shape, g, false, false, false);
-    this.oc.BRepGProp.SurfaceProperties(shape, a, false, false);
+  // The quick integral of the modeller is off by up to 3e-5 where round walls cross. The adaptive one gives the stored number of CATIA to 1e-8 there
+  // (Corpus, 2 January 2027), but is off by as much on surfaces that are no plane, cylinder, cone, sphere or torus. The third one holds on all of
+  // them and can take seconds. `fine`: where the first two agree they are right, else the one that is good at these faces decides.
+  weighed(shape, fine, all) {
+    const G = this.oc.BRepGProp, by = way => { const g = new this.oc.GProp_GProps(); way(g); return g; }, quick = by(g => G.VolumeProperties(shape, g, false, false, false)); if (!fine) return quick;
+    const close = by(g => G.VolumeProperties(shape, g, 1e-7, false, false)), v = quick.Mass(); if (Math.abs(close.Mass() - v) < 1e-7 * Math.abs(v)) return quick;
+    return this.faces(shape).some(f => this.faceInfo(f).kind === 'surface') ? by(g => G.VolumePropertiesGK(shape, g, 1e-7, true, true, true, !!all, false)) : close;
+  }
+  props(shape, fine) {
+    const a = new this.oc.GProp_GProps(), g = this.weighed(shape, fine, true); this.oc.BRepGProp.SurfaceProperties(shape, a, false, false);
     const volume = g.Mass(), cog = volume ? this.xyz(g.CentreOfMass()) : [0, 0, 0];
     const about = list => list.map(d => volume ? g.MomentOfInertia(new this.oc.gp_Ax1(this.pnt(cog), this.dir(d))) : 0), inertia = about([[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
     // About the axes between two of them, which tells a solid from its mirror image.
@@ -70,7 +76,7 @@ export class Kernel {
     return [first(volume, g => G.VolumeProperties(shape, g, false, false, false), g => G.VolumeProperties(shape, g, 1e-7, false, false), g => G.VolumePropertiesGK(shape, g, 1e-7, true, true, true, false, false)),
       area ? first(area, g => G.SurfaceProperties(shape, g, false, false), g => G.SurfaceProperties(shape, g, 1e-7, false)) : area];
   }
-  volume(shape) { const g = new this.oc.GProp_GProps(); this.oc.BRepGProp.VolumeProperties(shape, g, false, false, false); return g.Mass(); }
+  volume(shape, fine) { return this.weighed(shape, fine).Mass(); }
   box(shape) {
     const b = new this.oc.Bnd_Box();
     this.oc.BRepBndLib.AddOptimal(shape, b, false, false);
@@ -146,20 +152,20 @@ export class Kernel {
   // So every result is held against what went in, and another way is taken where it does not fit.
   boolean(kind, body, tools, prefix) {
     if (kind === 'Common' || !tools.length) return this.combined(kind, body, tools, prefix);
-    const all = [body, ...tools], parts = all.map(b => this.bulk(b)), big = Math.max(...parts), slack = 1e-6 * (1 + big), rough = 1e-4 * (1 + parts.reduce((a, b) => a + b)), beyond = (a, b) => Math.abs(this.volume(new this.oc.BRepAlgoAPI_Cut(a.shape, b.shape).Shape()));
-    // A volume is measured to some digits only: two public unions lie 1.1e-6 and 3.2e-5 above the sum of their parts and are right. A lost piece shows in what sticks out.
-    const lost = made => {
-      const v = this.bulk(made); if (kind === 'Cut') return v > parts[0] + rough; if (v < big - rough || v > parts.reduce((a, b) => a + b) + rough) return true;
+    const all = [body, ...tools], beyond = (a, b) => Math.abs(this.volume(new this.oc.BRepAlgoAPI_Cut(a.shape, b.shape).Shape()));
+    // Where the quick measure finds a fault, the fine one is asked: by the quick one two right unions of public designs lay 1.1e-6 and 3.2e-5 above the sum of their parts.
+    const lost = (made, fine) => {
+      const [v, ...parts] = [made, ...all].map(b => this.bulk(b, fine)), big = Math.max(...parts), slack = 1e-6 * (1 + big); if (kind === 'Cut') return v > parts[0] + slack; if (v < big - slack || v > parts.reduce((a, b) => a + b) + slack) return true;
       const k = parts.indexOf(big); return v < big + slack && all.some((b, i) => i !== k && beyond(b, all[k]) > 10 * slack);          // no larger than the largest, though another one sticks out of it
     };
     let first = null, why = null;
     for (const how of [{}, { fuzzy: 1e-5 }, ...(kind === 'Fuse' ? [{ turned: true }] : []), { fuzzy: 1e-4 }, { bare: true }]) {
       let made; try { made = this.combined(kind, body, tools, prefix, how); } catch (e) { why ??= e; if (!first && !Object.keys(how).length && !/cannot be combined/.test(e.message)) throw e; continue; }
-      if (lost(made)) continue; if (this.sound(made) || !all.every(b => this.sound(b))) return made; first ??= made;
+      if (lost(made) && lost(made, true)) continue; if (this.sound(made) || !all.every(b => this.sound(b))) return made; first ??= made;
     }
     if (first) return first; throw why || new Error('the modeller loses a piece when it joins these solids');
   }
-  bulk(body) { return body.bulk ??= Math.abs(this.volume(body.shape)); }
+  bulk(body, fine) { return body[fine ? 'exact' : 'bulk'] ??= Math.abs(this.volume(body.shape, fine)); }
   combined(kind, body, tools, prefix, { fuzzy, turned, bare } = {}) {
     const Op = this.oc[`BRepAlgoAPI_${kind}`];
     const op = new Op();

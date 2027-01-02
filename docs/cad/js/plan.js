@@ -611,7 +611,7 @@ export function verify(K, plan, shape, others = []) {
   const bad = Object.values(r.errors)[0], got = solids(r.state);
   if (bad || !got.main) return { ok: false, why: bad || 'nothing was built' };
   if (got.others.length !== others.length) return { ok: false, why: `${got.others.length} further bodies were built, not ${others.length}` };
-  const mine = [got.main.shape, ...got.others], all = [shape, ...others], v = all.reduce((n, s) => n + K.volume(s), 0), w = mine.reduce((n, s) => n + K.volume(s), 0);
+  const mine = [got.main.shape, ...got.others], all = [shape, ...others], v = all.reduce((n, s) => n + K.volume(s, true), 0), w = mine.reduce((n, s) => n + K.volume(s, true), 0);
   // Two solids with the same faces and edges at the same places are one. This comes first: to cut a rounded solid
   // from itself can keep the kernel busy for ever. Another volume says enough too.
   if (mine.every((s, i) => alike(K, s, all[i]))) return { ok: true, volume: v, planned: w, more: 0, less: 0 };

@@ -31,7 +31,7 @@ const calls = {
     const { state, errors, parameterErrors, scope } = built, all = K.solids(state), frames = {};
     for (const [id, s] of Object.entries(state.sketches)) frames[id] = s.frame;
     // All bodies are shown and measured together. `cog` is the middle of the one that is worked on.
-    return { errors, parameterErrors, scope, frames, planes: state.planes, threads: state.threads, at: state.at, bodies: all.map(([id]) => id), cog: state.body ? K.props(state.body.shape).cog : null, mesh: K.meshes(all), props: all.length ? K.props(K.together(all.map(([, b]) => b))) : null };
+    return { errors, parameterErrors, scope, frames, planes: state.planes, threads: state.threads, at: state.at, bodies: all.map(([id]) => id), cog: state.body ? K.props(state.body.shape).cog : null, mesh: K.meshes(all), props: all.length ? K.props(K.together(all.map(([, b]) => b)), true) : null };
   },
   step({ name }) { return K.step(K.together(solids().map(([, b]) => b)), name); },
   mesh({ tol }) { const m = K.meshes(solids(), tol); return { positions: m.positions, indices: m.indices }; },
@@ -44,7 +44,7 @@ const calls = {
   // The finished shape as plain data, for a CATPart with one solid and no feature.
   neutral() {
     const all = solids(K.build(doc)).flatMap(([, b]) => K.explore(b.shape, 'SOLID')); if (all.length !== 1) throw new Error(all.length ? `the part has ${all.length} separate pieces, and a file of this kind holds one` : 'there is no solid yet');
-    const { volume, area, cog } = K.props(all[0]); return { ...neutral(K, all[0]), volume, area, centre: cog };
+    const { volume, area, cog } = K.props(all[0], true); return { ...neutral(K, all[0]), volume, area, centre: cog };
   },
   macro() { built = K.build(doc); solids(); return macroFor(K, doc, built); },
   // The solid a CATPart stores: as features where it is a stack of layers, else as one solid.
@@ -72,7 +72,7 @@ const calls = {
     const r = settle(k, plan, solid, loose, data?.bodies, mesh);
     const t = plan.sketches ? tied(r.features, Object.fromEntries(Object.entries(k.build({ features: r.features, parameters: [] }).state.sketches).map(([id, s]) => [id, s.frame])), plan) : { features: r.features, taken: 0, left: 0, places: {} };
     const d = plan.parameters || plan.relations ? driven(t.features, plan, t.places) : { features: t.features, parameters: [], taken: 0, left: plan.formulas || 0 };
-    return { features: d.features, parameters: d.parameters, driven: d.taken, undriven: d.left, tied: t.taken, untied: t.left, imported: imported(plan), why: Object.values(r.errors), volume: r.shape ? k.volume(r.shape) : 0, same: r.same, by: r.by, judged: r.judged, tried: r.tried, upto: r.upto ?? null, doubts: r.doubts, errors: Object.keys(r.errors).length };
+    return { features: d.features, parameters: d.parameters, driven: d.taken, undriven: d.left, tied: t.taken, untied: t.left, imported: imported(plan), why: Object.values(r.errors), volume: r.shape ? k.volume(r.shape, true) : 0, same: r.same, by: r.by, judged: r.judged, tried: r.tried, upto: r.upto ?? null, doubts: r.doubts, errors: Object.keys(r.errors).length };
   },
 };
 

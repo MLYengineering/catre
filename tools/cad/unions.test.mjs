@@ -12,12 +12,12 @@ test('a union that gives back one of the two is taken another way', () => {
   for (const lost of [(b, t) => t[0], b => b]) near(built([block(), BESIDE], faulty((kind, b, t, how) => kind === 'Fuse' && !Object.keys(how).length ? { ...lost(b, t) } : null)), want);
   assert.match(built([block(), BESIDE], faulty((kind, b, t) => kind === 'Fuse' ? { ...t[0] } : null)).errors[0], /loses a piece/);
 });
-test('a volume that is measured a little too large or too small is no lost piece', () => {
-  // Two public unions lie 1.1e-6 and 3.2e-5 above the sum of their parts. Here the parts touch and do not overlap.
+test('a union the quick measure finds too large or too small is measured finely before it counts as wrong', () => {
+  // By the quick measure two right unions of public designs lay 1.1e-6 and 3.2e-5 above the sum of their parts. Here the parts touch and do not overlap.
   const touching = { ...block(50), name: 'C', from: 20 }, inside = { ...block(15), name: 'C', from: 5, profile: rect(-5, -5, 10, 10) };
   for (const off of [3.2e-5, -3.2e-5]) for (const [second, want] of [[touching, 120000], [inside, 48000]]) {
-    const K = new Kernel(oc), made = new Set(), combined = K.combined.bind(K), volume = K.volume.bind(K); K.combined = (...a) => { const r = combined(...a); if (a[0] === 'Fuse') made.add(r.shape); return r; }; K.volume = s => volume(s) * (made.has(s) ? 1 + off : 1);
-    const b = K.build({ features: toFeatures({ name: 'T', operations: [block(), second] }), parameters: [] }); assert.deepEqual(Object.values(b.errors), []); assert.ok(Math.abs(volume(b.state.body.shape) - want) < 1e-3);
+    const K = new Kernel(oc), made = new Set(), combined = K.combined.bind(K), volume = K.volume.bind(K); let ways = 0; K.combined = (...a) => { const r = combined(...a); if (a[0] === 'Fuse') { ways++; made.add(r.shape); } return r; }; K.volume = (s, fine) => volume(s, fine) * (made.has(s) && !fine ? 1 + off : 1);
+    const b = K.build({ features: toFeatures({ name: 'T', operations: [block(), second] }), parameters: [] }); assert.deepEqual(Object.values(b.errors), []); assert.ok(Math.abs(volume(b.state.body.shape) - want) < 1e-3); assert.equal(ways, 1);
   }
 });
 test('a small piece that is lost shows all the same', () => assert.match(built([block(), { ...block(20.5), name: 'C', from: 20, profile: rect(0, 0, 1, 1) }], faulty((kind, b) => kind === 'Fuse' ? b : null)).errors[0], /loses a piece/));

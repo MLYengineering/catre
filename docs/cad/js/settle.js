@@ -20,8 +20,10 @@ export function readings(plan, rules = true) {
 // Two solids are the same: volume, area, middle and how the material lies around it, and the edges of each lie on the faces
 // of the other. Volume and middle alone do not do: two corners cut off along one diagonal or along the other agree in both.
 // Sums alone do not either: a small hole in a large plate moves none of them by as much as they may differ.
-export function same(K, a, b) {
-  const [p, q] = [a, b].map(s => K.props(s)), size = Math.cbrt(q.volume) || 1, most = Math.max(...q.inertia.map(Math.abs));
+// What differs by the quick measure is measured finely before it counts.
+export const same = (K, a, b) => alike(K, a, b) || alike(K, a, b, true);
+function alike(K, a, b, fine) {
+  const [p, q] = [a, b].map(s => K.props(s, fine)), size = Math.cbrt(q.volume) || 1, most = Math.max(...q.inertia.map(Math.abs));
   return Math.abs(p.volume - q.volume) < 2e-5 * q.volume && Math.abs(p.area - q.area) < 1e-4 * q.area && Math.hypot(...p.cog.map((x, i) => x - q.cog[i])) < 1e-4 * size
     && [...p.inertia, ...p.leaning].every((x, i) => Math.abs(x - [...q.inertia, ...q.leaning][i]) < 1e-4 * most) && lies(K, a, b) && lies(K, b, a);
 }
