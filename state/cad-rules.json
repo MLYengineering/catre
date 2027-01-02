@@ -430,6 +430,30 @@
    "source": "h194"
   },
   {
+   "id": "hole-taper",
+   "operation": "hole",
+   "field": "Type 1, HoleTaperedType, type record 18",
+   "reads": "Diameter is at the bottom. Angle is the whole angle of the cone, 40 where the wall leans 20 from the axis. The hole widens to its mouth",
+   "writes": "Angle is the one size of the type and a parameter of the Hole",
+   "level": "lead",
+   "designs": 1,
+   "producers": 1,
+   "against": 0,
+   "source": "h194"
+  },
+  {
+   "id": "hole-counterdrill",
+   "operation": "hole",
+   "field": "Type 4, HoleCounterDrilledType, type record 1b",
+   "reads": "the type lists Diameter, Depth, Angle",
+   "writes": "all three are parameters of the Hole behind its Diameter and Depth, in the order Angle, Depth, Diameter",
+   "level": "lead",
+   "designs": 1,
+   "producers": 1,
+   "against": 0,
+   "source": "h194"
+  },
+  {
    "id": "shaft-full",
    "operation": "shaft, groove",
    "field": "FirstAngle, SecondAngle",
