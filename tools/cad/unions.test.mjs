@@ -57,3 +57,23 @@ test('the ring of a rim is what the modeller makes of it', () => {
     for (const k of rims) for (const round of [true, false]) { const op = round ? new oc.BRepFilletAPI_MakeFillet(b.shape, oc.ChFi3d_FilletShape.ChFi3d_Rational) : new oc.BRepFilletAPI_MakeChamfer(b.shape), flat = t.sides[k].find(i => t.faceInfo[i].kind === 'plane'); if (round) op.Add(2, t.edges[k]); else op.Add(2, 3, t.edges[k], t.faces[flat]); op.Build(); const m = K.rim(b, k, 2, round ? 2 : 3, round, 'x'); assert.ok(m); assert.ok(Math.abs(K.volume(m.shape, true) - K.volume(op.Shape(), true)) < 1e-4); }
   }
 });
+test('putting faces together leaves the solid and what went into it as they are', () => {
+  // A tube, a rod of the same diameter across it, and a bore in the rod that leaves through the wall of the tube. CATIA stores 19.026 mm³ less (Corpus, design 492).
+  const ops = [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 42, profile: { circle: [0, 0, 12] }, inner: [{ circle: [0, 0, 10] }] }, { kind: 'body', name: 'B' }, { kind: 'pad', name: 'C', plane: 'YZ', from: -12, to: 12, profile: { circle: [0, 0, 12] } }, { kind: 'add', name: 'D', body: 'B' }];
+  const K = new Kernel(oc), run = list => { const b = K.build({ features: toFeatures({ name: 'T', operations: list }), parameters: [] }); assert.deepEqual(b.errors, {}); return b.state.body; }, body = run(ops), v = K.volume(body.shape, true), names = [...body.names];
+  const bored = run([...ops, { kind: 'hole', name: 'H', x: 0, y: -4.860742569, diameter: 2.459, depth: 24, plane: 'frame', frame: [[-12, 0, 31.860742569], [0, 1, 0], [0, 0, 1]] }]);
+  assert.ok(K.sound(bored)); assert.ok(Math.abs(K.volume(bored.shape, true) - v + 19.026) < 1e-3); assert.equal(K.volume(body.shape, true), v); assert.deepEqual(body.names, names);
+  // A ring on four plates whose seams meet below it: with the walls put together it came out 5 mm³ too large and broken (design 58, 47.124 more as stored).
+  const copy = K.copied(body); assert.deepEqual(copy.names, body.names); assert.ok(Math.abs(K.volume(copy.shape, true) - v) < 1e-9 * v); assert.ok(!copy.shape.IsSame(body.shape));
+});
+test('a round ends at a step that is narrower than its radius', () => {
+  // A channel, and a window in its wall that stands 0.5 over the floor of the channel. The modeller finds no end for a round of 1 there (designs 269 and 752).
+  const ops = [{ kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 10, profile: rect(-20, -15, 40, 30) }, { kind: 'pocket', name: 'B', plane: 'XY', from: 0, to: 8.5, profile: rect(-12, -15, 24, 30) }, { kind: 'pocket', name: 'C', plane: 'YZ', from: 12, to: 20, profile: rect(-15, 1, 10, 8) }];
+  const side = (a, b) => ({ feature: 'C', face: 'side', at: [a, b] }), up = [[-5, 1], [-5, 9]], edges = [[side(...up), side([-5, 9], [-15, 9])], [side(...up), side([-15, 1], [-5, 1])]], a = built(ops), K = new Kernel(oc); let used = 0; const real = K.shelf.bind(K); K.shelf = (...x) => { const r = real(...x); if (r) used++; return r; };
+  near(built([...ops, { kind: 'fillet', name: 'F', radius: 1, edges }], K), a.v + 2 * 8 * (1 - PI / 4)); assert.equal(used, 1);
+});
+test('a pad up to a round wall as wide as its profile', () => {
+  // It touches the wall in a line on either side, so what lies before and behind hangs together there (design 394).
+  const plate = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 5, profile: rect(-50, -40, 100, 80) }, rod = { kind: 'pad', name: 'B', plane: 'YZ', from: -30, to: 40, profile: { circle: [0, 45, 25] } }, foot = w => ({ kind: 'pad', name: 'C', plane: 'frame', frame: [[0, 0, 5], [1, 0, 0], [0, 1, 0]], from: 0, to: 10000, through: true, next: 'to', profile: rect(10, -w, 5, 2 * w) });
+  const v = built([plate, rod]).v; near(built([plate, rod, foot(25)]), v + 5 * (50 * 40 - PI * 625 / 2)); assert.match(built([plate, rod, foot(26)]).errors[0], /closes the whole profile/);
+});

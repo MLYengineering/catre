@@ -166,19 +166,29 @@ export class Kernel {
     if (first) return first; throw why || new Error('the modeller loses a piece when it joins these solids');
   }
   bulk(body, fine) { return body[fine ? 'exact' : 'bulk'] ??= Math.abs(this.volume(body.shape, fine)); }
+  // A body of its own, with the same names.
+  copied(body) {
+    const op = new this.oc.BRepBuilderAPI_Transform(body.shape, new this.oc.gp_Trsf(), true, false), shape = op.Shape(), faces = this.faces(shape), ix = this.index(faces), names = new Array(faces.length), also = [];
+    this.sources(body).forEach(({ shape: f, name, more }) => { const i = ix.of(op.ModifiedShape(f)); if (i < 0) return; names[i] = name; if (more) also[i] = more; }); ix.free(); return { shape, names, also };
+  }
+  // To put faces of one plane or wall together afterwards changes the solid in some parts: a right union came out as another one there, and the body that
+  // went in had lost the walls of three holes (Corpus, design 58). So the modeller works on copies, and what it puts together has to be the same solid.
   combined(kind, body, tools, prefix, { fuzzy, turned, bare } = {}) {
-    const Op = this.oc[`BRepAlgoAPI_${kind}`];
-    const op = new Op();
-    op.SetArguments(this.list(turned ? tools.map(t => t.shape) : [body.shape]));
-    op.SetTools(this.list(turned ? [body.shape] : tools.map(t => t.shape)));
-    if (fuzzy) op.SetFuzzyValue(fuzzy);
-    op.SetRunParallel(false);
-    op.Build();
-    if (op.HasErrors()) throw new Error('the solids cannot be combined');
-    if (!bare) op.SimplifyResult(true, true, 1e-7);
-    const shape = op.Shape();
-    if (!this.explore(shape, 'SOLID').length) throw new Error(kind === 'Fuse' ? 'nothing was added' : 'nothing of the part is left');
-    return this.named(op, shape, [...this.sources(body), ...tools.flatMap(t => this.sources(t))], prefix);
+    let first = null;
+    for (const [edges, faces] of bare ? [[false, false]] : [[true, true], [false, true], [false, false]]) {
+      const own = this.copied(body), others = tools.map(t => this.copied(t)), op = new this.oc[`BRepAlgoAPI_${kind}`]();
+      op.SetArguments(this.list(turned ? others.map(t => t.shape) : [own.shape]));
+      op.SetTools(this.list(turned ? [own.shape] : others.map(t => t.shape)));
+      if (fuzzy) op.SetFuzzyValue(fuzzy);
+      op.SetRunParallel(false);
+      op.Build();
+      if (op.HasErrors()) throw new Error('the solids cannot be combined');
+      const v = this.volume(op.Shape()); if (edges || faces) op.SimplifyResult(edges, faces, 1e-7);
+      const shape = op.Shape();
+      if (!this.explore(shape, 'SOLID').length) throw new Error(kind === 'Fuse' ? 'nothing was added' : 'nothing of the part is left');
+      const made = this.named(op, shape, [...this.sources(own), ...others.flatMap(t => this.sources(t))], prefix);
+      if (!edges && !faces || Math.abs(this.volume(shape) - v) < 1e-6 * (1 + Math.abs(v)) && this.sound(made)) return !first || this.sound(made) ? made : first; first ??= made;
+    }
   }
 
   moved(body, trsf, tag) {
@@ -447,11 +457,22 @@ export class Kernel {
     if (next) out = out.flatMap(t => {
       const cut = this.pieces(this.boolean(f.type === 'pad' ? 'Cut' : 'Common', t, [state.body], `${f.id}:next`)), start = cut.map(c => Math.abs(Math.min(...this.along(c.shape, sk.frame).map(Math.abs))));
       // A wall can divide the profile. Every piece that begins where the first one does belongs to the feature.
-      const first = Math.min(...start), kept = cut.filter((_, i) => start[i] < first + 1e-6);
+      const first = Math.min(...start); let kept = cut.filter((_, i) => start[i] < first + 1e-6);
+      const open = c => f.type === 'pad' && this.along(c.shape, sk.frame).some(z => Math.abs(z - next) < 1e-6); kept = kept.flatMap(c => open(c) && this.stopped(t, c, sk.frame, state.body, next, f.id) || [c]);
       for (const c of kept) { c.also = null; c.names = c.names.map(n => n.startsWith(f.id) ? n : `${f.id}:at:${n}`); if (f.type === 'pad' && this.along(c.shape, sk.frame).some(z => Math.abs(z - next) < 1e-6)) throw new Error('there is no face in this direction that closes the whole profile'); }
       return kept;
     });
     return out;
+  }
+  // A profile as wide as the round wall it runs against touches it in a line on either side, and what lies before and behind hangs together there. Cut at the
+  // middle of what it meets, the piece in front is whole if that wall closes it: then nothing of it lies open at the cut. Else null.
+  stopped(t, piece, fr, body, far, id) {
+    try {
+      const way = Math.sign(far) || 1, [hit] = this.pieces(this.combined('Common', t, [body], `${id}:next`)).map(q => dot(sub(this.props(q.shape).cog, fr.o), fr.n)).sort((a, b) => (a - b) * way), at = add(fr.o, mul(fr.n, hit));
+      const back = { shape: this.beyond(at, mul(fr.n, way), this.reach(this.box(t.shape), this.box(piece.shape))), names: [] }; back.names = this.faces(back.shape).map(() => `${id}:cut`);
+      const front = this.pieces(this.combined('Cut', this.combined('Cut', t, [back], id), [body], `${id}:next`)).map(q => [Math.min(...this.along(q.shape, fr).map(z => z * way)), q]), low = Math.min(...front.map(([z]) => z)), near = front.filter(([z]) => z < low + 1e-6).map(([, q]) => q);
+      return near.length && near.every(c => this.topology(c).faceInfo.every(q => !(q.kind === 'plane' && Math.abs(Math.abs(dot(q.n, fr.n)) - 1) < 1e-9 && Math.abs(dot(sub(q.at, at), fr.n)) < 1e-6 && q.area > 1e-6))) ? near : null;
+    } catch { return null; }
   }
   // The heights of a shape over a sketch plane: lowest and highest.
   along(shape, fr) {
@@ -976,14 +997,17 @@ export class Kernel {
   // first and then the others. Where both kinds meet in a corner CATIA has a way of its own, and the stored solid has to say whether ours is right.
   parted(body, picked, cut, mixed = () => {}, ring = null) {
     const t = this.topology(body), step = (now, ks) => { const all = ks.flatMap(k => this.again(body, k, now).map(e => [k, e])); if (!all.length) throw new Error('an edge is gone'); return cut(now, all); }; let why;
-    try { return step(body, picked); } catch (e) { why = e; } if (picked.length < 2) { const r = ring?.(picked[0]); if (r) return r; throw why; }
+    try { return step(body, picked); } catch (e) { why = e; }
+    const shelf = (from, g, fails) => this.shelf(body, from, g, fails, u => step(u, g));
+    if (picked.length < 2) { const r = ring?.(picked[0]) || shelf(body, picked, () => true); if (r) return r; throw why; }
     // A round runs on over the edges that go on smoothly. So an edge stands for its whole chain, and what lies in the chain of another one comes with it.
     const near = (p, q) => dist(p, q) < 1e-4, ix = this.index(t.edges), chains = new Map(picked.map(k => { const all = [k]; try { const op = new this.oc.BRepFilletAPI_MakeFillet(body.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational); op.Add(1e-3, t.edges[k]); for (let c = 1; c <= op.NbContours(); c++) for (let n = 1; n <= op.NbEdges(c); n++) { const e = ix.of(op.Edge(c, n)); if (e >= 0) all.push(e); } } catch { /* alone */ } return [k, all]; })); ix.free();
     const ends = k => chains.get(k).filter(e => !t.edgeInfo[e].full).flatMap(e => [t.edgeInfo[e].p1, t.edgeInfo[e].p2]), touch = (a, b) => ends(a).some(p => ends(b).some(q => near(p, q))), groups = []; picked = picked.filter((k, i) => !picked.slice(0, i).some(j => chains.get(j).includes(k)));
     for (const k of picked) { const hit = groups.filter(g => g.some(j => touch(j, k))); for (const g of hit) groups.splice(groups.indexOf(g), 1); groups.push([...hit.flat(), k]); }
     const v = this.bulk(body), grows = k => { try { return this.bulk(step(body, [k])) > v; } catch { return null; } };
     const one = (from, g) => {
-      try { return step(from, g); } catch (e) { if (g.length < 2) { const r = ring && from === body && ring(g[0]); if (r) return r; throw e; } }
+      try { return step(from, g); } catch (e) { if (g.length < 2) { const r = ring && from === body && ring(g[0]) || shelf(from, g, () => true); if (r) return r; throw e; } }
+      const split = shelf(from, g, k => grows(k) === null); if (split) return split;
       const hollow = g.filter(k => grows(k)), rest = g.filter(k => !hollow.includes(k)); mixed();
       if (hollow.length && rest.length) try { return step(step(from, hollow), rest); } catch { /* one by one */ }
       return g.reduce((u, k) => step(u, [k]), from);
@@ -999,6 +1023,23 @@ export class Kernel {
         const on = one(now, g); if (!full(on)) throw why; return on;
       }, body);
     } catch { throw why; }
+  }
+  // A straight edge can end at a step that is narrower than the radius, and the modeller finds no end for the round there (designs 269 and 752). Where the
+  // face it ends at stands square to it, the round ends in that plane. So the part is divided there, the edges are made on their side, and both are joined.
+  shelf(body, from, g, fails, make) {
+    const t = this.topology(body), near = (p, q) => dist(p, q) < 1e-6, tips = k => t.edgeInfo[k].full ? [] : [t.edgeInfo[k].p1, t.edgeInfo[k].p2], cuts = [];
+    try {
+      for (const k of g) { const e = t.edgeInfo[k]; if (e.kind !== 'line' || !fails(k)) continue; const d = unit(sub(e.p2, e.p1));
+        for (const [p, n] of [[e.p1, mul(d, -1)], [e.p2, d]]) {
+          if (g.some(j => j !== k && tips(j).some(q => near(p, q)))) continue;
+          const square = t.faceInfo.some((q, i) => q.kind === 'plane' && Math.abs(Math.abs(dot(q.n, d)) - 1) < 1e-9 && Math.abs(dot(sub(q.at, p), d)) < 1e-6 && t.sides.some((s, j) => s.includes(i) && tips(j).some(r => near(p, r))));
+          if (square && g.every(j => [...tips(j), t.edgeInfo[j].at].every(q => dot(sub(q, p), n) < 1e-6))) cuts.push([p, n]);
+        } }
+      if (!cuts.length) return null;
+      const far = this.reach(this.box(from.shape)), half = ([p, n]) => { const shape = this.beyond(p, n, far); return { shape, names: this.faces(shape).map(() => 'shelf') }; };
+      const own = cuts.reduce((u, c) => this.combined('Cut', u, [half(c)], 'shelf'), from), rest = this.combined('Cut', from, [own], 'shelf'), made = make(own), by = this.bulk(made, true) - this.bulk(own, true), both = this.boolean('Fuse', rest, [made], 'joined');
+      return this.sound(both) && Math.abs(this.bulk(both, true) - this.bulk(from, true) - by) < 1e-7 * this.bulk(from) + 1e-5 * Math.abs(by) && !both.names.some(n => n?.includes('shelf')) ? both : null;
+    } catch { return null; }
   }
   // Where three chamfers meet, CATIA's run on into a point. All at once the modeller puts a small flat face there, which takes more. One edge after
   // the other gives the point (Corpus, 2 January 2027). `one` cuts a single edge: the body, the edge as it was, and where it is now.
