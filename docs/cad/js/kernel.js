@@ -146,19 +146,21 @@ export class Kernel {
   // So every result is held against what went in, and another way is taken where it does not fit.
   boolean(kind, body, tools, prefix) {
     if (kind === 'Common' || !tools.length) return this.combined(kind, body, tools, prefix);
-    const all = [body, ...tools], parts = all.map(b => Math.abs(this.volume(b.shape))), big = Math.max(...parts), slack = 1e-6 * (1 + big), beyond = (a, b) => Math.abs(this.volume(new this.oc.BRepAlgoAPI_Cut(a.shape, b.shape).Shape()));
+    const all = [body, ...tools], parts = all.map(b => this.bulk(b)), big = Math.max(...parts), slack = 1e-6 * (1 + big), rough = 1e-4 * (1 + parts.reduce((a, b) => a + b)), beyond = (a, b) => Math.abs(this.volume(new this.oc.BRepAlgoAPI_Cut(a.shape, b.shape).Shape()));
+    // A volume is measured to some digits only: two public unions lie 1.1e-6 and 3.2e-5 above the sum of their parts and are right. A lost piece shows in what sticks out.
     const lost = made => {
-      const v = Math.abs(this.volume(made.shape)); if (kind === 'Cut') return v > parts[0] + slack; if (v < big - slack || v > parts.reduce((a, b) => a + b) + slack) return true;
+      const v = this.bulk(made); if (kind === 'Cut') return v > parts[0] + rough; if (v < big - rough || v > parts.reduce((a, b) => a + b) + rough) return true;
       const k = parts.indexOf(big); return v < big + slack && all.some((b, i) => i !== k && beyond(b, all[k]) > 10 * slack);          // no larger than the largest, though another one sticks out of it
     };
     let first = null, why = null;
-    for (const how of [{}, { fuzzy: 1e-5 }, ...(kind === 'Fuse' ? [{ turned: true }] : []), { fuzzy: 1e-4 }]) {
+    for (const how of [{}, { fuzzy: 1e-5 }, ...(kind === 'Fuse' ? [{ turned: true }] : []), { fuzzy: 1e-4 }, { bare: true }]) {
       let made; try { made = this.combined(kind, body, tools, prefix, how); } catch (e) { why ??= e; if (!first && !Object.keys(how).length && !/cannot be combined/.test(e.message)) throw e; continue; }
       if (lost(made)) continue; if (this.sound(made) || !all.every(b => this.sound(b))) return made; first ??= made;
     }
     if (first) return first; throw why || new Error('the modeller loses a piece when it joins these solids');
   }
-  combined(kind, body, tools, prefix, { fuzzy, turned } = {}) {
+  bulk(body) { return body.bulk ??= Math.abs(this.volume(body.shape)); }
+  combined(kind, body, tools, prefix, { fuzzy, turned, bare } = {}) {
     const Op = this.oc[`BRepAlgoAPI_${kind}`];
     const op = new Op();
     op.SetArguments(this.list(turned ? tools.map(t => t.shape) : [body.shape]));
@@ -167,7 +169,7 @@ export class Kernel {
     op.SetRunParallel(false);
     op.Build();
     if (op.HasErrors()) throw new Error('the solids cannot be combined');
-    op.SimplifyResult(true, true, 1e-7);
+    if (!bare) op.SimplifyResult(true, true, 1e-7);
     const shape = op.Shape();
     if (!this.explore(shape, 'SOLID').length) throw new Error(kind === 'Fuse' ? 'nothing was added' : 'nothing of the part is left');
     return this.named(op, shape, [...this.sources(body), ...tools.flatMap(t => this.sources(t))], prefix);

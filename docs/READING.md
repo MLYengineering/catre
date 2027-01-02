@@ -41,6 +41,10 @@ Eleven gave none within 90 seconds. They hold 1 to 6 MB. Given 400 seconds, five
 to the end, and 524 of them are shown to be right.** In part 129, the modeller reports an error in 49, no feature is read in 81, 17 are refused or gave no answer. Seven stopped
 with an error of the program, formulas that lead into another document. They open again since [#163](https://github.com/MLYengineering/catre/pull/163), which this count does not hold.
 
+**At a2e4974 ([#164](https://github.com/MLYengineering/catre/pull/164)) the sums are the same:** 320, 305 right, 524 right in all. Two wrong ones were mended, and the check of unions that mended one of them
+refused two that had been right. Its bound was tighter than the modeller measures. Nine more should be right with [#165](https://github.com/MLYengineering/catre/pull/165) and [#166](https://github.com/MLYengineering/catre/pull/166), which read formulas into another document and the parts of
+R17 and the first R18. 1,331 formulas are taken over and 1,061 left out.
+
 **What came with this count:** a UserPattern takes the points it names itself, so a sketch may hold more of them. A Hole without a section drills as `Rev`
 says, and one with a RefPlane starts where its section does. Those were 7 and 8 designs, by the rules Corpus counted, and the stored solid is still asked.
 
