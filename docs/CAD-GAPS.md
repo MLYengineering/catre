@@ -48,7 +48,7 @@ for such a program, judged mostly by their summaries. This page lists the rest. 
 | features added to or taken out of a foreign file, H-172, H-183 | switched off and on in the file, so that they do nothing. A new part from what was read | `graft172.transplant` and `remove183.remove` behind the same dialog. R21 only, and CATIA has not seen either |
 | checks, rules and programs of an opened part (`Check`, `Program`, `RelationExpPg`), and formulas with text, points or mass | counted and left out | a reader, and something here that could hold them |
 | a thin wall along a turn or a path, along an open line, or up to a face | read, refused by the writer | which side is meant there |
-| imported solids with spheres, free surfaces or edges where two round walls meet, and several pieces | STEP only | records of splines for `body232`, and more than one lump for `import247` |
+| finished solids with spheres, free surfaces or edges where two round walls meet, and several pieces | STEP only. `neutral.js` gives them as plain data, with splines of degree 5 | their records in `body232`, which Corpus writes (H-249), and more than one lump for `import247` |
 | the work object before later features, rule `work-object` | read, not written | `CurrentFeature` |
 | drafts, fillets with two radii | macro only | a part that decides. A Draft rests on two designs of R21, and for its direction one design speaks for and one against. The rule says not to write it |
 | `VPGlobal` in each row that is drawn, H-098, H-101 | none in a tree without a solid | the word of K5.13. Hide and show depend on it |
