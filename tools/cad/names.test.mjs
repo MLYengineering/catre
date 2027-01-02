@@ -22,6 +22,20 @@ test('a name stands for every piece of what was divided', () => {
   // The top in two plates of 25 x 40, each 2 lower at its rim: a prismatoid.
   const ring = 2 * (25 * 40 * 2 - 2 / 6 * (25 * 40 + 4 * 23 * 38 + 21 * 36)); gives([BLOCK, slot, chamfer([[cap('A')]])], V - 2400 - ring);
 });
+test('one piece of several is told by the faces it ends at', () => {
+  const wall = x => side([x, -1], [x, 41], 'K'), ends = (a, b, more = {}) => ({ F: [{ one: true, bounds: { ends: [a, b], ...more } }] }), cut = fillet([[S[0], cap('A')]]), x = r => r.K.props(r.shape).cog[0];
+  const left = gives([BLOCK, slot, cut], V - 2400 - q(2) * 25, ends([S[3]], [wall(25)])), right = gives([BLOCK, slot, cut], V - 2400 - q(2) * 25, ends([wall(35)], [S[1]])); assert.ok(x(left) > 30 && x(right) < 30);
+  // A face that is not here tells nothing, and what fits no piece leaves it open.
+  assert.ok(x(gives([BLOCK, slot, cut], V - 2400 - q(2) * 25, ends([S[3]], [cap('gone')].slice(1)))) > 30); fails(/only one piece of an edge is meant/, [BLOCK, slot, cut], V - 2400, ends([S[2]], [S[2]]));
+  // Both halves of a circle run between the same two walls. Which comes first, seen along the edge with one face on its left, tells them apart.
+  const deep = { ...slot, profile: box(26, -1, 34, 41) }, round = { ...bore, name: 'B' }, rim = fillet([[{ feature: 'B', face: 'side' }, cap('K', 'start')]], 1), w = [26, 34].map(v => [side([v, -1], [v, 41], 'K')]);
+  const y = (a, b, n) => { const r = built([BLOCK, deep, round, rim], ends(w[a], w[b], n === undefined ? {} : { left: n })); return r.errors.length ? r.errors[0] : Math.sign(r.K.props(r.shape).cog[1] - 20); };
+  assert.deepEqual([y(0, 1, 0), y(1, 0, 0), y(0, 1, 1), y(1, 0, 1)], [-1, 1, 1, -1]); assert.match(y(0, 1), /only one piece of an edge/);
+});
+test('one piece of a face is told by the faces beside it', () => {
+  const thick = { kind: 'thickness', name: 'F', thickness: 1, faces: [cap('A')] }, beside = (...list) => ({ F: [{ one: true, bounds: { beside: [list] } }] });
+  const r = gives([BLOCK, slot, thick], V - 2400 + 25 * 40, beside(S[0], S[3])); assert.ok(r.K.props(r.shape).cog[0] < 30); fails(/only one piece of a face is meant/, [BLOCK, slot, thick], V - 2400, beside(S[0], S[2]));
+});
 test('one piece of several is told by its place', () => {
   const piece = { one: true, on: [[[0, 0, 10], [10, 0, 10], [25, 0, 10]]] }, cut = fillet([[S[0], cap('A')]]);
   gives([BLOCK, slot, cut], V - 2400 - q(2) * 25, { F: [piece] });
