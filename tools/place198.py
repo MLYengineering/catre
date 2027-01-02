@@ -637,8 +637,65 @@ def point(part, s):
     return _input(part, s, _point, lambda: part.geometry(s, tuple) if part.kind(s) != 'PRTSketch' else _point(part, s))
 
 
+CORNERS = ('FeatureWIREFVERTEX', 'FeatureBORDERFVERTEX', 'FeatureFVERTEX')
+
+
+def _ends(part, tree):
+    """Where an element of a sketch, or a line, starts and ends in space."""
+    demand(tree[0] == 'E' and len(tree) == 3 and not isinstance(tree[2], tuple), 'a corner of a curve that is not read')
+    if part.kind(tree[1]) == 'GSMLine':
+        d = part.one(tree[1], 'TypeObject')
+        demand(part.kind(d) == 'GSMLinePtPt' and not any(part.link(d, n) is not None and abs(part.size(d, n)) > NEAR for n in ('Length1', 'Length2')), 'a corner of a line that is not read')
+        return tuple(point(part, part.one(d, n)) for n in ('FirstPoint', 'SecondPoint'))
+    demand(part.kind(tree[1]) in ('PRTSketch', 'Sketch') and str(tree[2]).isdigit(), 'a corner of a curve that is not read')
+    def held(home):
+        for s in part.owned.get(home, ()):
+            yield s
+            if (part.kind(s) or '').endswith('GeometrySet'):
+                yield from held(s)
+    found = [s for s in held(tree[1]) if (part.value(s, 'ReportName') or [None])[-1] == int(tree[2])]
+    demand(len(found) == 1, 'a corner of a curve that its sketch does not hold once')
+    f = frame(part, tree[1])
+    if part.kind(found[0]) == '2DPoint':            # a point of the sketch itself
+        v = part.value(found[0], 'DataBloc')
+        demand(isinstance(v, list) and len(v) >= 2 and None not in v[:2], 'a point that is not read')
+        line = [v, v]
+    else:
+        line = part._points(found[0])
+    return tuple(add(add(f.o, f.h, x), f.v, y) for x, y in (line[0][:2], line[-1][:2]))
+
+
+def corner(part, s):
+    """A corner that was picked: a point of a sketch, where two curves of a sketch meet, the origin of an axis system, or where
+    three flat faces meet. Each of 340 in half of the public designs lies on what CATIA made of it. Which end of a curve
+    `_RelativeSens` means is not known: no public part shows it."""
+    label = part.one(s, 'Label')
+    if part.kind(label) == 'BrpBRedge':
+        a, b = _ends(part, part.stored(part.link(label, '_Support')))
+        demand(far(a, b) < NEAR, 'which end of a curve is meant is not known')
+        return a
+    demand(part.kind(label) == 'BrpVertex', 'not a point')
+    trees = [part.stored(part.link(b, '_Support')) for b in listed(part.link(label, '_Supports'))]
+    kinds = {part.kind(t[1]) for t in trees if t[0] == 'E' and isinstance(t[1], int)}
+    demand(trees and all(t[0] == 'E' for t in trees), 'not a point')
+    if kinds == {'AxisSystem'} and len({t[1] for t in trees}) == 1 and len(trees) == 3:
+        return axes(part, trees[0][1]).o
+    if len(trees) == 2:
+        met = [a for a in _ends(part, trees[0]) for b in _ends(part, trees[1]) if far(a, b) < CLOSE]
+        demand(len(met) == 1, 'two curves that do not meet at one end')
+        return met[0]
+    demand(len(trees) == 3, 'not a point')
+    p, q, r = (part.made_face(t) for t in trees)
+    space = dot(p.n, cross(q.n, r.n))
+    demand(abs(space) > 1e-6, 'three faces that do not meet in a point')
+    parts = (cross(q.n, r.n), dot(p.p, p.n)), (cross(r.n, p.n), dot(q.p, q.n)), (cross(p.n, q.n), dot(r.p, r.n))
+    return tuple(sum(v[i]*k for v, k in parts)/space for i in range(3))
+
+
 def _point(part, s):
     kind = part.kind(s)
+    if kind in CORNERS:
+        return corner(part, s)
     if kind == 'PRTSketch':                     # a sketch that holds one point
         at = [x for x in part.owned.get(s, ()) if part.kind(x) == '2DPoint' and not (part.value(x, 'MngFlgs') or [0])[0] & 1]
         demand(len(at) == 1, 'a sketch of several points')

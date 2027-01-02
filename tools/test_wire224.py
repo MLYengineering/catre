@@ -3,7 +3,7 @@ that the reader follows the names, not what CATIA means by them: each reading wa
 import unittest
 
 from catre import studio
-from tools import forms224, native212, wire224
+from tools import forms224, native212, place198 as P, wire224
 from tools.test_native212 import BLOCK, POCKET, pad, plan, rect
 
 
@@ -92,6 +92,39 @@ class Wires(unittest.TestCase):
         place, rings = wire224.outline(self.doc, self.circle(1, middle=(3, 2, 0)))
         self.assertEqual((place['frame'][0], rings), ([3, 2, 0], [dict(circle=[0, 0, 4])]))
         self.refused('an arc alone', wire224.outline, self.doc, self.circle(0, 0, 90))
+
+    def test_a_circle_through_points(self):
+        held = [0.0, 0.0, 0.0, 5.0, 1.0, 0.0, 0.0]
+        made = lambda kind, limits, math, **links: self.add('GSMCircle', dict(Limits=limits, CenterMath=math), TypeObject=self.add(kind, **links))
+        two = lambda limits, math=held, end=(0, 5, 0): made('GSMCircle2PointsRad', limits, math, FirstPoint=self.point(5, 0, 0), SecondPoint=self.point(*end), Support=self.planes['XY'], Radius=5.0)
+        half = 5*.5**.5
+        for limits, signs in ((2, (1, -1)), (3, (-1, 1))):      # the shorter way first, or the longer one
+            for way, sign in zip(wire224._wires(self.doc, two(limits)), signs, strict=True):
+                (kind, a, b, c), = way
+                self.assertEqual((kind, [round(x, 9) for x in a+c]), ('arc', [5, 0, 0, 0, 5, 0]))
+                self.assertAlmostEqual(b[0], sign*half)
+        (piece,), = wire224._wires(self.doc, two(1))
+        self.assertEqual((piece[0], piece[1]), ('circle', [0, 0, 0]))
+        three = made('GSMCircle3Points', 2, held, Element1=self.point(5, 0, 0), Element2=self.point(-5, 0, 0), Element3=self.point(0, -5, 0))
+        ((_, _, b, _),), = wire224._wires(self.doc, three)      # past the second point, so the longer way
+        self.assertAlmostEqual(b[0], -half)
+        self.refused('does not lie on it', wire224.path, self.doc, two(2, end=(0, 6, 0)))
+        self.refused('does not keep its middle', wire224.path, self.doc, two(2, math=None))
+        self.refused('Circle2Curves is not read', wire224.path, self.doc, made('GSMCircle2Curves', 1, held))
+
+    def test_corners_as_points(self):
+        home, part = self.home('Pad.1'), self.part
+        lines = [part.value(e, 'ReportName')[-1] for e in part.owned[home] if part.kind(e) == '2DLine' and part.value(e, 'ReportName')]
+        place = lambda n: self.add('ShortBrpLocation', dict(_Label=f'2(E,{n})'.encode()), _SpecList=[home])
+        meet = lambda *n: self.add('FeatureWIREFVERTEX', Label=self.add('BrpVertex', _Supports=[self.add('BrpRsur', _Support=place(k)) for k in n]))
+        end = lambda n: self.add('FeatureBORDERFVERTEX', Label=self.add('BrpBRedge', dict(_RelativeSens=1), _Support=place(n)))
+        ends = [P._ends(part, ('E', home, str(n))) for n in lines]
+        beside = next(k for k in range(1, len(lines)) if any(P.far(p, q) < 1e-6 for p in ends[0] for q in ends[k]))
+        apart = next(k for k in range(1, len(lines)) if all(P.far(p, q) > 1e-6 for p in ends[0] for q in ends[k]))
+        self.assertIn(P.point(part, meet(lines[0], lines[beside])), ends[0])
+        for why, s in (('which end of a curve', end(lines[0])), ('does not hold once', end(99)), ('do not meet', meet(lines[0], lines[apart]))):
+            with self.assertRaisesRegex(P.Refused, why):
+                P.point(part, s)
 
     def test_spline(self):
         flat = self.add('GSMCurve', Elements=[self.point(0, 0, 0), self.add('GSMCurvePt', Point=self.point(5, 4, 0)), self.point(9, 0, 0)])

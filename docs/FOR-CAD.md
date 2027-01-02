@@ -271,6 +271,8 @@ The words of the refusals are those of `catre/studio.py`. Known means: seen in p
 
 | Field | Reads as | Write | Level | Designs | Note |
 |---|---|---|---|---|---|
+| Label of a FeatureFVERTEX, FeatureWIREFVERTEX or FeatureBORDERFVERTEX | a corner as a point. BrpBRedge with the number of a 2DPoint: that point of the sketch. BrpVertex with two curves of one sketch: where they meet. With three planes of an AxisSystem: its origin. With three flat faces: where they meet | not written yet. Which end of a curve `_RelativeSens` means is not known | **counted** | not counted apart | [H-198](../formats/h198.md) |
+| CenterMath of a GSMCircle | its middle, its radius, and the direction from there to where it starts, seven numbers. Limits 1 is the whole circle, 2 from the first point to the last. Which way round is open with two points and a radius, both are tried, the shorter first | the same seven numbers, they follow from the definition | **counted** | not counted apart | [H-198](../formats/h198.md) |
 | text of ShortBrpLocation | 2(E,2) end, 2(E,1) start, 2(E,0(E,n)) the side of the sketch element with report number n | keep the report numbers of a sketch that is edited | **checked** | not counted apart | [H-190](../formats/h190.md) `names190 faces` |
 | two faces that became one | CATIA finds the face under each of its names | the program has to keep all names of a merged face: 19 equal designs stop there | **counted** | 19 | [H-199](../formats/h199.md) |
 | a face of a MultiPad or MultiPocket | 2(E,2(E,0)) and 2(E,1(E,0)): end and start of one outline, the inner maker is the Result of its ExtrusionDomain. Several inside: ends that became one. A side is named as of a Pad | not written yet | **counted** | 8 | [H-190](../formats/h190.md) |
