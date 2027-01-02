@@ -377,6 +377,12 @@ The H-044 checkpoint includes the [writer modules](../catre/), [experiments](../
 
 ## Feature composition and regeneration
 
+[H-254](../formats/h254.md) · Negative for automatic identification in
+general. A quarter turn changed 28 of 35 Hole ordinals on seven rounded
+plates. Geometry selected 11 uniquely. Knowing which cap was the base
+raised this to 27. Eight still tied. Across three designs, 16 edits in
+eight placements matched the independently recut source. Offline only.
+
 [H-252](../formats/h252.md) · Offline candidate. Reopened A20 keeps two
 successive Hole edits. After a STEP export and fresh inference, restoring
 only the middle diameter reproduces the last-only recut. Swapping the

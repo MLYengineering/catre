@@ -468,6 +468,14 @@ uses [Astra’s synthetic shaft and independent volume prediction](https://githu
 The two controls share a profile. [PR #200](https://github.com/MLYengineering/catre/pull/200)
 tests the feature references after two edits and the geometry of separate stored solids offline.
 
+[H-254](../formats/h254.md) reuses the [H-221 manifest](../state/h221.json).
+The four-corner through-drilled subset is A20, A28, A29, A31, D02, D03
+and D04. The edit replay uses A20 and A28 from SolidWorks 2014 and
+D04 from Autodesk Translation Framework. All are earlier inputs.
+The [cadmpeg revision used for H-242](https://github.com/cadmpeg/cadmpeg/commit/1fed3346eac4a45d8a6cb8d328f78701f07c82ae)
+checked the Hole bindings. Only aggregate measurements and independent
+synthetic controls are included. No partner verified a native edit.
+
 [H-252](../formats/h252.md) uses the A20 Open Rail gantry plate from
 the same H-221 manifest and repository revision as A19. The six states
 share one STEP input. Only measurements and unrelated synthetic test

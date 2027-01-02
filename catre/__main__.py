@@ -69,6 +69,12 @@ def main():
     change.add_argument('--also', nargs=2, action='append', metavar=('DIMENSION', 'MM'),
                         help='apply another change in the same build, for positioned Holes')
     change.add_argument('--expect-sha256', action=Once, help='refuse a different input revision')
+    change.add_argument('--pick-from', action=Once, metavar='REFERENCE',
+                        help='resolve one Hole diameter from a congruent rounded CATPart')
+    change.add_argument('--expect-reference-sha256', action=Once, metavar='HASH',
+                        help='require this revision of --pick-from')
+    change.add_argument('--face', choices=('same', 'opposite'), action=Once,
+                        help='assert where the reference Pad base lands, at the base or the far cap')
     a = ap.parse_args()
 
     if a.cmd in ('import-step', 'export-step', 'plan-step', 'machine-step'):
@@ -171,7 +177,9 @@ def main():
             else:
                 report = editor.edit_file(a.file, a.dimension, a.mm, a.out,
                                           also=[(key, float(mm)) for key, mm in a.also or ()],
-                                          expected_sha256=a.expect_sha256)
+                                          expected_sha256=a.expect_sha256,
+                                          pick_from=a.pick_from, face=a.face,
+                                          expected_reference_sha256=a.expect_reference_sha256)
         except (ValueError, OSError, ImportError) as exc:
             ap.error(str(exc))
         print(json.dumps(report, indent=2, allow_nan=False))
