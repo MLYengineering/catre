@@ -1212,7 +1212,10 @@ export class Kernel {
       if (!/edges of the stored solid do not close/.test(e.message)) throw e; const wide = Math.max(data.reach || 0, 3 * (data.width || 0));
       // Solids taken over from elsewhere hold layers 0.001 mm thick. Sewn wider than that, top and bottom become one.
       if (wide > 3e-3) try { return this.sewn(data, 0, 1e-3); } catch { /* not that */ }
-      if (wide >= GAP) throw e; try { return this.sewn(data, GAP); } catch { throw e; }
+      if (wide < GAP) try { return this.sewn(data, GAP); } catch { /* nor that */ }
+      // One edge of two curves that lie 0.08 mm apart in their middle, in a public solid of 213 faces. Its volume and area are asked as strictly as ever.
+      if (+e.message.split(' ')[0] <= 4) try { return this.sewn(data, GAP, .1); } catch { /* it stays open */ }
+      throw e;
     }
   }
   sewn(data, least = 0, sew = 0) {
@@ -1221,7 +1224,7 @@ export class Kernel {
     const oc = this.oc, made = [], solid = s => new oc.BRepBuilderAPI_MakeSolid(oc.TopoDS.Shell(s)).Solid(), turned = (s, sign) => this.volume(solid(s)) * sign < 0 ? s.Reversed() : s;
     // Older parts can state a corner up to 0.01 mm apart. They are sewn that wide, and may differ by that times the surface.
     // `reach`: the whole solid was checked with that distance and not with less.
-    const reach = Math.max(data.reach || 0, 3 * (data.width || 0), least), loose = reach > 3e-3, slack = loose && !least ? (data.width || 0) * data.area : 0;
+    const reach = Math.max(data.reach || 0, 3 * (data.width || 0), least), loose = reach > 3e-3, slack = least ? 0 : (data.width || 0) * data.area;
     const shells = data.shells.map(faces => {
       const op = new oc.BRepBuilderAPI_Sewing(sew || (loose ? reach : 1e-3), true, true, true, false), mine = faces.map(f => [this.trimmed(f, reach), f.tag]); for (const [f] of mine) op.Add(f); op.Perform(new oc.Message_ProgressRange());
       if (op.NbFreeEdges() || op.NbMultipleEdges()) throw new Error(`${op.NbFreeEdges() + op.NbMultipleEdges()} edges of the stored solid do not close`);
@@ -1290,7 +1293,8 @@ export class Kernel {
     return f.member < 0 ? made.Face().Reversed() : made.Face();
   }
   charted(c, [ku, kv], lo, hi) {
-    const oc = this.oc, P = (u, v) => new oc.gp_Pnt2d(u, v);
+    // A part can state an end up to 0.0003 mm beyond the last knot, the modeller takes none there. The corner is sewn all the same.
+    const oc = this.oc, P = (u, v) => new oc.gp_Pnt2d(u, v), k = c.knots || []; if (k.length > 1) { if (lo < k[0] && lo > k[0] - 1e-3) lo = k[0]; if (hi > k.at(-1) && hi < k.at(-1) + 1e-3) hi = k.at(-1); }
     if (c.kind === 'line') { const du = c.b[0] * ku, dv = c.b[1] * kv, s = Math.hypot(du, dv); return [new oc.Geom2d_Line(P(c.a[0] * ku, c.a[1] * kv), new oc.gp_Dir2d(du, dv)), lo * s, hi * s]; }
     if (c.kind === 'circle') { if (ku !== 1 || kv !== 1) throw new Error('a circle in a curved chart'); return [new oc.Geom2d_Circle(new oc.gp_Circ2d(new oc.gp_Ax22d(P(...c.a), new oc.gp_Dir2d(1, 0), c.turn > 0), c.radius)), lo / c.radius, hi / c.radius]; }
     if (c.kind === 'spline') { const grid = new oc.NCollection_Array1_gp_Pnt2d(1, c.poles.length); c.poles.forEach(([u, v], i) => grid.SetValue(i + 1, P(u * ku, v * kv))); return [new oc.Geom2d_BSplineCurve(grid, ...this.lane(c), c.degree, false), lo, hi]; }
