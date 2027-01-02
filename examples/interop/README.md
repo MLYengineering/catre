@@ -36,7 +36,7 @@ for name in ("K19_pocket_hole", "K20_positioned"):
 print("Equal plans", plans[0] == plans[1])
 ```
 
-Read each line as signed center in mm, distances with their targets, then local degrees of freedom of the position sketch. In the originals, expect K19 to have no distance and two free directions. K20 has 55 mm to V and 25 mm to H, with zero free directions. Studio distinguishes the plans. The default complete rewrite reports one newly dimensioned Hole on K19. K20 keeps both distances. Try `studio.write(plan, "specification")` for each input and compare the results with the [independent SDK check](../../formats/h223.md#does-studio-keep-the-original-distances). A new constraint changes what a designer can edit even when the point stays put.
+Read each line as signed center in mm, distances with their targets, then local degrees of freedom of the position sketch. In the originals, expect K19 to have no distance and two free directions. K20 has 55 mm to V and 25 mm to H, with zero free directions. Studio distinguishes the plans. With [H-255](../../formats/h255.md) the default complete rewrite keeps K19 free. K20 keeps both distances. Try `studio.write(plan, "specification")` for each input and compare the results with the [independent SDK check](../../formats/h223.md#does-studio-keep-the-original-distances). A new constraint changes what a designer can edit even when the point stays put.
 
 For a counterexample, exchange the expected axes while keeping the point and both lengths fixed. A comparison of the two bare lengths will still pass. Report the first changed or missing target, your version and which values were inferred. Keep regenerated files local. This exercise cannot show what CATIA will solve.
 

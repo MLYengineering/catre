@@ -292,6 +292,7 @@ Parallel investigation · [H-112 · Center lines and revolved profiles](H-112.md
 | H-232 | [Can we write a whole file with every result stored?](H-232.md) |
 | H-247 | [Can a solid without a feature be written as a whole part?](H-247.md) |
 | H-248 | [What does a curve look like that the specification only gives the length of?](H-248.md) |
+| H-255 | [Can a complete plate keep a free Hole centre free?](H-255.md) |
 | H-249 | [Can the writer of stored solids take balls, free surfaces and edges of any shape?](H-249.md) |
 | H-246 | [What does a formula compute, and how does a part keep it?](H-246.md) |
 | H-237 | [What do the rows of R17 and R18 say, and in which order?](H-237.md) |

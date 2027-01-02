@@ -8,7 +8,9 @@ Each ID records a question. A positive count applies only to the cited sample. S
 
 [Page with pinned branch results](https://mlyengineering.github.io/catre/catpart-research.html#branches) · [Reader and CAD exchange tasks](REFERENCES.md#collaboration-questions)
 
-[H-223 · Which bore changed?](../formats/h223.md) Two synthetic STEP designs each have two edits with the same volume. The Hole targets and stored cylinder faces distinguish both edits in both designs. A mirrored K19 plan reproduces itself but fails both comparisons with the stored input. Studio reports a newly dimensioned Hole when saving a complete K19. Its specification route keeps K19 free. [Prediction](../hypotheses/H-223.md) · [Measurements](../state/h223.json). Offline, native edit open.
+[H-223 · Which bore changed?](../formats/h223.md) Two synthetic STEP designs each have two edits with the same volume. The Hole targets and stored cylinder faces distinguish both edits in both designs. A mirrored K19 plan reproduces itself but fails both comparisons with the stored input. The original complete rewrite dimensioned a free Hole on K19. [Prediction](../hypotheses/H-223.md) · [Measurements](../state/h223.json). Offline, native edit open.
+
+[H-255 · Keep free Hole centres on complete plates](../formats/h255.md) Four free centres on K13, K18 and K19 keep two degrees of freedom each. K20 keeps both distances. All twelve saved bodies match independent constructions through a move and a resize. Mixed pairs remain open. [Prediction](../hypotheses/H-255.md) · [Measurements](../state/h255.json). Offline.
 
 On main, follow [row removal](../formats/h183.md), [constraint types](../formats/h185.md) and [driving values](../formats/h186.md) into [feature transfer](../formats/h208.md). For the rounded STEP example see [H-184](../formats/h184.md).
 
