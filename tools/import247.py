@@ -234,23 +234,27 @@ def sag(body):
 
 
 def meshed(body):
-    """The mesh, with finer chords where a triangle beside a curved rim would fall over, and coarser ones on a surface so large
-    that 0.1 mm would ask for too many triangles."""
-    fine = sag(body)
+    """The mesh, with finer chords where 0.1 mm spoils a face: a triangle beside a curved rim falls over, two points become one in
+    the 24 bits of the display, or a narrow face does not part. Coarser ones on a surface that would ask for too many."""
+    steps, why, made = [1, 3, 9, 27], None, None
     free = any(s.kind in ('sphere', 'patch') for s, _ in body.faces) or any(e.arc and not isinstance(e.arc, body232.Arc) for e in body.edges.values())
-    steps = [1, 3, 9, 27] if free else [1]
     while steps:
         k = steps.pop(0)
         try:
-            mesh = display232.mesh(body, fine/k)
-        except Open as why:
-            if 'too many triangles' not in str(why) or not .02 < k <= 1:
-                raise
-            steps = [k/4]
+            mesh = display232.mesh(body, sag(body)/k)
+        except Open as stop:
+            why = why or stop
+            if 'too many triangles' in str(stop):
+                steps = [k/4] if .02 < k <= 1 else []
             continue
-        if not turned(mesh, body):
+        sides = Counter((a[0], b[0]) for f in mesh.faces for t in f.triangles for a, b in zip(t, (*t[1:], t[0])))
+        if not turned(mesh, body) and (not free or max(sides.values(), default=0) == 1):
+            made = mesh
             break
-    return mesh._replace(sag=display232.SAG)
+        made = made or mesh
+    if made is None:
+        raise why
+    return made._replace(sag=display232.SAG)
 
 
 def display(mesh, made, path, identity):

@@ -239,6 +239,16 @@ def encode_reps(x):
     return b'\xff'+word(len(out)+5)+bytes(out)
 
 
+def shared(b, p, faces):
+    """Do the edges of a block begin at p? An edge on a free curve can look like a face. What runs on to the end is right."""
+    if b[p] not in (0x60, 0x52):
+        return None
+    try:
+        return _shared(b, p, faces)
+    except (Open, StructError, IndexError):
+        return None
+
+
 def _shared(b, p, faces):
     """Edges and corners from p to the end of a block of tags."""
     edges, corners = [], []
@@ -270,11 +280,9 @@ def decode_reps(b):
     need(len(b) > 14 and b[0] == 255 and unpack_from('<I', b, 1)[0] == len(b), 'block of tags')
     p, faces = 14, []
     while p+47 <= len(b):
-        if faces and b[p] in (0x60, 0x52):      # the first edge, or a face whose tag begins so. What runs on to the end is right
-            try:
-                return dict(head=b[5:14], faces=faces, **dict(zip(('edges', 'corners'), _shared(b, p, len(faces)))))
-            except (Open, StructError, IndexError):
-                pass
+        found = faces and shared(b, p, len(faces))
+        if found:
+            return dict(head=b[5:14], faces=faces, edges=found[0], corners=found[1])
         tag, code, values, at = unpack_from('<I', b, p)[0], b[p+7], (), p+6
         if b[p+5:p+7] == b'\0\x33' and code in VALUES and b[p+4] == 2+4*VALUES[code]:
             values, at = unpack_from(f'>{VALUES[code]}f', b, p+8), p+8+4*VALUES[code]
@@ -606,11 +614,12 @@ def mesh(body, sag=SAG, flat=True):
             found = [t for t in found if len(set(t)) == 3]
         elif i in charts.free:
             found = _laid(chart, free249.fill(chart, _rims(loops, line, cuts, whole), sag, _normal))
-        elif chart.kind == brep206.TORUS and not _square(chart, loops, line, cuts, whole):
-            found = _laid(chart, free249.fill(chart, _rims(loops, line, cuts, whole), sag, _normal))
         else:
             work = _tube if chart.kind == brep206.TORUS else _wall
-            found = work(chart, loops, line, cuts, whole)
+            try:
+                found = work(chart, loops, line, cuts, whole)
+            except Open:                        # no rectangle of a tube, or a wall whose rims do not part into strips
+                found = _laid(chart, free249.fill(chart, _rims(loops, line, cuts, whole), sag, _normal))
         faces.append(Patch(*_shape(chart), found))
     lines = {}
     for e, edge in body.edges.items():
@@ -735,14 +744,6 @@ def _rims(loops, line, cuts, whole):
     return [[q for w, (_, _, c) in zip((u[1] for u in row), _rim([row], line, cuts, whole)) for q in (c if w else c[::-1])[:-1]] for row in loops]
 
 
-def _square(chart, loops, line, cuts, whole):
-    """Is a face of a tube a rectangle between four circles, each with the same cuts as the one across?"""
-    rim = list(_rim(loops, line, cuts, whole))
-    us, vs = (_sorted([q[k] for _, _, row in rim for q in row], _close(chart, k)) for k in (0, 1))
-    return len(loops) == 1 and {(_next(us, u), _next(vs, v)) for _, _, row in rim for u, v, _ in row} == \
-        {(i, j) for i in range(len(us)) for j in range(len(vs)) if i in (0, len(us)-1) or j in (0, len(vs)-1)}
-
-
 def _wall(chart, loops, line, cuts, whole):
     """A cylinder or cone in strips between two cuts. Strips are straight one way, so the sides are true."""
     rim = list(_rim(loops, line, cuts, whole))
@@ -819,6 +820,7 @@ def ears(rings):
         loops.append(list(range(start, start+len(ring))))
         start += len(ring)
     way = loops[0]
+    need(all(len(q) > 2 for q in loops), 'a flat face that does not part into triangles')
 
     def meets(a, b, c, d):
         """Two segments with no common end."""

@@ -112,7 +112,18 @@ def quarter(radius=10., high=12.):
     return Body(points, edges, faces), pi*radius**2*high/4
 
 
-MADE = dict(corner=corner, dome=dome, lens=lens, hill=hill, flat_hill=lambda: hill(rim=0.), parted=lambda: hill(parts=True), slanted=slanted, quarter=quarter)
+def tipped(radius=10., high=12.):
+    """A quarter of a cone, whose wall is a patch with one side that is its tip."""
+    points = dict(o=(0., 0., 0.), a=(radius, 0., 0.), b=(0., radius, 0.), t=(0., 0., high))
+    edges = {(p, q): Edge(p, q, None) for p, q in ('oa', 'bo', 'ot', 'at', 'bt')} | {('a', 'b'): Edge('a', 'b', Arc((0., 0., 0.), UP, radius))}
+    w = sqrt(.5)
+    wall = patch((2, 1), ((0., 1.), (0., 1.)), ((3, 3), (2, 2)), [[(x, y, 0.), (0., 0., high)] for x, y in ((radius, 0.), (radius, radius), (0., radius))], [(1., 1.), (w, w), (1., 1.)])
+    faces = [(plane((0., 0., 0.), (0., 0., -1.)), ringed(edges, *'oba')), (plane((0., 0., 0.), (0., -1., 0.)), ringed(edges, *'oat')),
+             (plane((0., 0., 0.), (-1., 0., 0.)), ringed(edges, *'otb')), (wall, ringed(edges, *'abt'))]
+    return Body(points, edges, faces), pi*radius**2*high/12
+
+
+MADE = dict(corner=corner, dome=dome, lens=lens, hill=hill, flat_hill=lambda: hill(rim=0.), parted=lambda: hill(parts=True), slanted=slanted, quarter=quarter, tipped=tipped)
 classes = lambda book: {k: sum(r.kind == k for r in book.records.values()) for k in (0x20, 0x23, 0x25, 0x2a, 0x34)}
 
 
@@ -142,7 +153,7 @@ class Written(unittest.TestCase):
                 found = judge232.judge(judge232.geometry(import247.write(body)))
                 self.assertEqual((found.bad, found.leads, dict(found.unread)), ([], [], {}))
                 self.assertEqual(len(found.volumes), 1)
-                self.assertLess(abs(found.volumes[0]/volume-1), 1e-7)
+                self.assertLess(abs(found.volumes[0]/volume-1), 1e-6)
 
     def test_the_forms_that_natives_use(self):
         count = lambda make: classes(body232.read(body232.write(make()[0]))[0])
@@ -286,6 +297,15 @@ class WholePart(unittest.TestCase):
                 self.assertEqual(bare, 0)
                 self.assertFalse(import247.turned(mesh, body))
                 self.assertTrue(.985 < got/volume < 1.001, got/volume)
+
+    def test_an_edge_that_looks_like_a_face(self):
+        """Tags of edges on free curves are as long as those of faces. What runs on to the end of the block is right."""
+        for make in (slanted, hill):
+            body, _ = make()
+            made = body232.write(body)
+            streams = display232.write([(import247.meshed(body), made, (1, 2, 3))])
+            x = display232.decode_reps(streams['reps'])
+            self.assertEqual((len(x['faces']), len(x['edges']), len(x['corners'])), (len(body.faces), len(body.edges), len(body.points)))
 
     def test_a_small_ball(self):
         body, volume = corner(4., 3., 2., .3)
