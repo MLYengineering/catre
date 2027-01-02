@@ -717,14 +717,15 @@ export class Kernel {
         need(r > 0, 'the radius has to be positive');
         const r2 = f.variable ? V(f.radius2, 'second radius') : r;
         need(r2 > 0, 'the radius has to be positive');
-        const op = this.fitted(b, picked, Math.max(r, r2), less => {
-          const op = new this.oc.BRepFilletAPI_MakeFillet(b.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational);
-          for (const k of picked) if (f.variable) op.Add((f.flip ? r2 : r) - less, (f.flip ? r : r2) - less, t.edges[k]); else op.Add(r - less, t.edges[k]);
+        const fit = (u, all) => this.fitted(u, all.map(([, e]) => e), Math.max(r, r2), less => {
+          const op = new this.oc.BRepFilletAPI_MakeFillet(u.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational), { edges } = this.topology(u);
+          for (const [, e] of all) if (f.variable) op.Add((f.flip ? r2 : r) - less, (f.flip ? r : r2) - less, edges[e]); else op.Add(r - less, edges[e]);
           return op;
         }, 'the radius does not fit on these edges');
+        const made = this.parted(b, picked, (u, all) => this.dressed(fit(u, all), u, all.map(([, e]) => e), f.id), () => note({ mixed: true }), k => f.variable ? null : this.rim(b, k, r, r, true, f.id));
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), pairs: this.pairs(b, picked), wholes: this.wholes(b, f.edges) });
         state.worn = { ...state.worn, [f.id]: { kind: 'fillet', edges: picked.map(k => t.edgeInfo[k]), size: r, two: r2 } };
-        state.body = this.dressed(op, b, picked, f.id);
+        state.body = made;
         return;
       }
       case 'chamfer': {
@@ -744,10 +745,14 @@ export class Kernel {
           for (const [k, e, i] of all) if (angle === null || square(k)) op.Add((f.flip ? two : one) - less, (f.flip ? one : two) - less, edges[e], faces[i]); else op.AddDA(one - less, angle, edges[e], faces[f.flip ? sides[e].find(x => x !== i) ?? i : i]);
           return op;
         };
-        const fit = (u, all) => this.fitted(u, all.map(([, e]) => e), Math.max(one, two), less => cutter(u, all, less), 'the chamfer does not fit on these edges'), op = fit(b, picked.map(k => [k, k, on(k)])), skew = !picked.every(square);
+        const fit = (u, all) => this.fitted(u, all.map(([, e]) => e), Math.max(one, two), less => cutter(u, all, less), 'the chamfer does not fit on these edges'), skew = !picked.every(square);
+        const cut = (u, all, other) => { const q = this.topology(u), full = all.map(([k, e]) => { const i = q.sides[e].find(i => (u.names[i] === b.names[on(k)]) !== !!(other && square(k))); if (i === undefined) throw new Error('a face is gone'); return [k, e, i]; }); return this.dressed(fit(u, full), u, all.map(([, e]) => e), f.id); };
+        // With two equal lengths either face can be named first, and the modeller does not always manage both ways.
+        const either = Math.abs(one - two) < 1e-9 && picked.some(square), laid = k => (t.faceInfo[on(k)].kind === 'plane') !== !!f.flip, begun = ways => this.parted(b, picked, ways, () => note({ mixed: true }), k => square(k) ? this.rim(b, k, laid(k) ? one : two, laid(k) ? two : one, false, f.id) : null);
+        let made; try { made = begun(cut); } catch (e) { if (!either) throw e; try { made = begun((u, all) => cut(u, all, true)); } catch { throw e; } }
         note({ edges: picked.map(k => t.edgeInfo[k]), sides: picked.map(k => t.sides[k].map(i => t.faceInfo[i])), lengths: [one, two], laid: f.flip ? [two, one] : [one, two], pairs: faced, firsts: picked.map((k, i) => faced[i]?.[0] === b.names[on(k)] ? 0 : 1), ...(skew ? { skew } : {}), wholes: this.wholes(b, f.edges) });
         state.worn = { ...state.worn, [f.id]: { kind: 'chamfer', edges: picked.map(k => t.edgeInfo[k]), size: one, two: skew && angle !== null ? NaN : two } };
-        state.body = this.pointed(b, picked, this.dressed(op, b, picked, f.id), (u, k, e) => { const q = this.topology(u), i = q.sides[e].find(i => u.names[i] === b.names[on(k)]); if (i === undefined) throw new Error('a face is gone'); return this.dressed(fit(u, [[k, e, i]]), u, [e], f.id); });
+        state.body = this.pointed(b, picked, made, (u, k, e) => cut(u, [[k, e]]));
         return;
       }
       case 'shell': {
@@ -940,21 +945,66 @@ export class Kernel {
   fitted(body, picked, size, make, why) {
     const t = this.topology(body), v = this.volume(body.shape), normal = (i, k) => { const c = new this.oc.BRepAdaptor_Curve2d(t.edges[k], t.faces[i]), q = c.Value((c.FirstParameter() + c.LastParameter()) / 2), n = new this.oc.gp_Vec(); new this.oc.BRepGProp_Face(t.faces[i], false).Normal(q.X(), q.Y(), new this.oc.gp_Pnt(), n); return n.Magnitude() > 1e-9 ? unit(this.xyz(n)) : null; };
     const most = picked.reduce((sum, k) => { const e = t.edgeInfo[k], [a, b] = t.sides[k].map(i => normal(i, k)); return sum + (e.length + 5 * size) * size * size * Math.max(12, a && b ? 3 * Math.tan(Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / 2) : 0); }, 0);
-    for (const less of [0, 1e-6, 2e-5]) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most && (!this.sound(body) || this.sound({ shape: op.Shape() }))) return op; } catch { /* a little smaller */ }
+    for (const less of [0, 1e-6, 2e-5, 1e-4, 1e-3]) if (less < 6e-4 * size || less < 5e-5) try { const op = make(less); this.finish(op, why); if (Math.abs(this.volume(op.Shape()) - v) < most && (!this.sound(body) || this.sound({ shape: op.Shape() }))) return op; } catch { /* a little smaller */ }
     throw new Error(why);
   }
   // The normal of a face at the middle of an edge beside it, or null where there is none.
   outward(t, i, k) { const c = new this.oc.BRepAdaptor_Curve2d(t.edges[k], t.faces[i]), q = c.Value((c.FirstParameter() + c.LastParameter()) / 2), n = new this.oc.gp_Vec(); new this.oc.BRepGProp_Face(t.faces[i], false).Normal(q.X(), q.Y(), new this.oc.gp_Pnt(), n); return n.Magnitude() > 1e-9 ? unit(this.xyz(n)) : null; }
+  // Where an edge of `body` is now, after other edges were worked on: all pieces of it that lie where it lay, between the same two faces.
+  again(body, k, now) {
+    const t = this.topology(body), q = this.topology(now), e = t.edgeInfo[k], mine = this.edgeNames(body, k).join('|'), inside = x => { const s = dot(sub(x.at, e.p1), e.d); return s > 0 && s < e.length && Math.hypot(...cross(sub(x.at, e.p1), e.d)) < 1e-4; };
+    const on = x => e.kind === 'line' ? x.kind === 'line' && inside(x) : x.kind === e.kind && (e.kind === 'circle' ? dist(x.c, e.c) < 1e-4 && Math.abs(x.r - e.r) < 1e-4 : dist(x.at, e.at) < 1e-3);
+    return now === body ? [k] : q.edges.map((_, i) => i).filter(i => this.edgeNames(now, i).join('|') === mine && on(q.edgeInfo[i]));
+  }
+  // The rim of a flat face on a round wall, all the way round: its chamfer or round is a ring that is taken away, or added in a hollow. The modeller gives
+  // up where such a rim runs into a bore beside it. `a` lies on the flat face, `b` on the wall. Null for any other edge.
+  rim(body, k, a, b, round, id) {
+    const t = this.topology(body), e = t.edgeInfo[k], [p, w] = ['plane', 'cylinder'].map(q => t.sides[k].find(i => t.faceInfo[i].kind === q)); if (!e.full || p === undefined || w === undefined) return null;
+    const n = t.faceInfo[p].n, x = this.seam(n) || unit(cross(n, Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])), on = (i, q) => this.gap(new this.oc.BRepBuilderAPI_MakeVertex(this.pnt(q)).Vertex(), t.faces[i]) < 1e-6, at = (r, z) => add(add(e.c, mul(x, r)), mul(n, z)), turned = (r, z, u) => { const y = cross(n, x), g = add(mul(x, Math.cos(u)), mul(y, Math.sin(u))); return add(add(e.c, mul(g, r)), mul(n, z)); };
+    const around = [0.3, 1.7, 2.9, 4.1, 5.3], some = (i, r, z) => around.some(u => on(i, turned(r, z, u))), far = Math.min(a, b) * 1e-2, inward = some(p, e.r - far, 0), down = some(w, e.r, -far); if (inward === some(p, e.r + far, 0) || down === some(w, e.r, far)) return null;
+    // Down the wall from a flat face that ends there: an edge that stands out. Up the wall from a flat face that begins there: a hollow.
+    const flat = e.r + (inward ? -a : a), deep = down ? -b : b; if (!(flat > 0)) return null; const P = [at(flat, 0), at(e.r, 0), at(e.r, deep)], m = new this.oc.BRepBuilderAPI_MakeWire();
+    const line = (u, v) => m.Add(new this.oc.BRepBuilderAPI_MakeEdge(this.pnt(u), this.pnt(v)).Edge()); line(P[0], P[1]); line(P[1], P[2]);
+    if (round) { const c = at(flat, deep), g = unit(sub(P[1], c)); m.Add(new this.oc.BRepBuilderAPI_MakeEdge(new this.oc.GC_MakeArcOfCircle(this.pnt(P[2]), this.pnt(add(c, mul(g, a))), this.pnt(P[0])).Value()).Edge()); } else line(P[2], P[0]);
+    const s = new this.oc.BRepPrimAPI_MakeRevol(new this.oc.BRepBuilderAPI_MakeFace(m.Wire(), true).Face(), new this.oc.gp_Ax1(this.pnt(e.c), this.dir(n)), false).Shape(), tool = { shape: this.volume(s) < 0 ? s.Reversed() : s, names: this.faces(s).map(() => `${id}:(${this.edgeNames(body, k).join('|')})`), also: [] };
+    const made = this.boolean(down ? 'Cut' : 'Fuse', body, [tool], id); return this.sound(made) && [p, w].every(i => made.names.includes(body.names[i])) ? made : null;
+  }
+  // All edges at once, as far as the modeller can. If not, edges that do not touch each other go one group after the other, which is the same solid: in a
+  // public part it found -1,574 mm³ for four small feet at once and the stored 3.35 for each by itself. In a group that still fails the hollow edges go
+  // first and then the others. Where both kinds meet in a corner CATIA has a way of its own, and the stored solid has to say whether ours is right.
+  parted(body, picked, cut, mixed = () => {}, ring = null) {
+    const t = this.topology(body), step = (now, ks) => { const all = ks.flatMap(k => this.again(body, k, now).map(e => [k, e])); if (!all.length) throw new Error('an edge is gone'); return cut(now, all); }; let why;
+    try { return step(body, picked); } catch (e) { why = e; } if (picked.length < 2) { const r = ring?.(picked[0]); if (r) return r; throw why; }
+    // A round runs on over the edges that go on smoothly. So an edge stands for its whole chain, and what lies in the chain of another one comes with it.
+    const near = (p, q) => dist(p, q) < 1e-4, ix = this.index(t.edges), chains = new Map(picked.map(k => { const all = [k]; try { const op = new this.oc.BRepFilletAPI_MakeFillet(body.shape, this.oc.ChFi3d_FilletShape.ChFi3d_Rational); op.Add(1e-3, t.edges[k]); for (let c = 1; c <= op.NbContours(); c++) for (let n = 1; n <= op.NbEdges(c); n++) { const e = ix.of(op.Edge(c, n)); if (e >= 0) all.push(e); } } catch { /* alone */ } return [k, all]; })); ix.free();
+    const ends = k => chains.get(k).filter(e => !t.edgeInfo[e].full).flatMap(e => [t.edgeInfo[e].p1, t.edgeInfo[e].p2]), touch = (a, b) => ends(a).some(p => ends(b).some(q => near(p, q))), groups = []; picked = picked.filter((k, i) => !picked.slice(0, i).some(j => chains.get(j).includes(k)));
+    for (const k of picked) { const hit = groups.filter(g => g.some(j => touch(j, k))); for (const g of hit) groups.splice(groups.indexOf(g), 1); groups.push([...hit.flat(), k]); }
+    const v = this.bulk(body), grows = k => { try { return this.bulk(step(body, [k])) > v; } catch { return null; } };
+    const one = (from, g) => {
+      try { return step(from, g); } catch (e) { if (g.length < 2) { const r = ring && from === body && ring(g[0]); if (r) return r; throw e; } }
+      const hollow = g.filter(k => grows(k)), rest = g.filter(k => !hollow.includes(k)); mixed();
+      if (hollow.length && rest.length) try { return step(step(from, hollow), rest); } catch { /* one by one */ }
+      return g.reduce((u, k) => step(u, [k]), from);
+    };
+    try {
+      // Each group is made on the part as it was and then joined with the others. What one adds or takes the others do not touch, so it counts in full.
+      return groups.reduce((now, g) => {
+        if (now === body) return one(body, g); const m = one(body, g);
+        // A face that each of them leaves has to be there after both: else two rounds run into each other, and the radius is too large.
+        const by = this.bulk(m, true) - this.bulk(body, true), left = now.names.filter(n => m.names.includes(n)), full = u => Math.abs(this.bulk(u, true) - this.bulk(now, true) - by) < 1e-7 * v + 1e-5 * Math.abs(by) && left.every(n => u.names.includes(n) || u.also?.some(a => a?.includes(n)));
+        // Where all of them add or all of them take away the two solids are joined as they are. Else what this one changed is added or taken by itself.
+        for (const join of [() => this.boolean(by > 0 ? 'Fuse' : 'Common', now, [m], 'joined'), () => by > 0 ? this.boolean('Fuse', now, [this.combined('Cut', m, [body], 'piece')], 'joined') : this.boolean('Cut', now, [this.combined('Cut', body, [m], 'piece')], 'joined')]) try { const both = join(); if (full(both)) return both; } catch { /* another way */ }
+        const on = one(now, g); if (!full(on)) throw why; return on;
+      }, body);
+    } catch { throw why; }
+  }
   // Where three chamfers meet, CATIA's run on into a point. All at once the modeller puts a small flat face there, which takes more. One edge after
   // the other gives the point (Corpus, 2 January 2027). `one` cuts a single edge: the body, the edge as it was, and where it is now.
   pointed(body, picked, made, one) {
     const t = this.topology(body), ends = new Map(); for (const k of picked) for (const p of [t.edgeInfo[k].p1, t.edgeInfo[k].p2]) { const c = p.map(x => Math.round(x * 1e4)).join(); ends.set(c, (ends.get(c) || 0) + 1); } if (![...ends.values()].some(n => n > 2)) return made;
     try {
       let now = body;
-      for (const k of picked) {
-        const e = t.edgeInfo[k], mine = this.edgeNames(body, k).join('|'), q = this.topology(now), on = x => e.kind === 'line' ? x.kind === 'line' && Math.hypot(...cross(sub(x.at, e.p1), e.d)) < 1e-4 : x.kind === e.kind && e.kind === 'circle' && dist(x.c, e.c) < 1e-4 && Math.abs(x.r - e.r) < 1e-4;
-        const found = q.edges.map((_, i) => i).filter(i => this.edgeNames(now, i).join('|') === mine && on(q.edgeInfo[i])); if (found.length !== 1) return made; now = one(now, k, found[0]);
-      }
+      for (const k of picked) { const found = this.again(body, k, now); if (found.length !== 1) return made; now = one(now, k, found[0]); }
       return this.sound(now) && this.bulk(now) > this.bulk(made) ? now : made;
     } catch { return made; }
   }
@@ -978,14 +1028,17 @@ export class Kernel {
     if (!t.from) return t.tools;
     return t.bite ??= t.tools.flatMap(tool => { let piece; try { piece = this.combined('Common', tool, [t.from], `${id}:bite`); } catch { return []; } return Math.abs(this.bulk(piece) - this.bulk(tool)) < 1e-7 * (1 + this.bulk(tool)) ? [tool] : [piece]; });
   }
+  // A pattern of a pattern repeats what the first one began with too: seven holes and not six in a public part (Corpus, 2 January 2027). A list that names
+  // both is taken as it is.
+  spread(ids, state) { const all = ids.flatMap(id => [...(state.tools[id]?.seeds || []).filter(q => !ids.includes(q)), id]); return [...new Set(all)]; }
   repeat(f, state, transforms) {
-    const ids = f.features || [];
+    const ids = this.spread(f.features || [], state);
     if (!ids.length) {
       const all = transforms.map((T, i) => this.moved(state.body, T, `${f.id}.${i + 1}`));
       state.body = this.boolean('Fuse', state.body, all, f.id);
       return;
     }
-    const made = { tools: [], sign: 0, b: state.at }, steps = [], copied = [];
+    const made = { tools: [], sign: 0, b: state.at, seeds: ids }, steps = [], copied = [];
     // All features at one place, then the next place, as CATIA does it. What goes the same way in a row is one step.
     transforms.forEach((T, i) => ids.forEach(id => {
       const t = state.tools[id], worn = state.worn?.[id];
@@ -999,7 +1052,7 @@ export class Kernel {
     const threads = transforms.flatMap(T => state.threads.filter(q => ids.includes(q.id)).map(q => ({ ...this.carried(q, T), id: f.id })));
     for (const q of steps) state.body = q.worn ? this.worn(state.body, q.worn, q.T, f.id) : this.boolean(q.sign > 0 || state.hollow?.[state.at] ? 'Fuse' : 'Cut', state.body, q.copies, f.id);
     state.threads = [...state.threads, ...threads];
-    if (ids.length === 1) state.tools[f.id] = made;
+    if (new Set(copied.map(c => c.sign)).size < 2 && !steps.some(q => q.worn)) state.tools[f.id] = made;
   }
   // A fillet or chamfer once more, on the edges that lie where its own lead to at another place.
   worn(body, { kind, edges, size, two }, T, id) {

@@ -39,3 +39,21 @@ test('a turned body and a round pad with one wall in common leave no slit in it'
   const K = new Kernel(oc), b = K.build({ features: toFeatures({ name: 'T', operations: ops }), parameters: [] }); assert.deepEqual(b.errors, {}); assert.ok(Math.abs(K.volume(b.state.body.shape, true) - 26270.1587) < 1e-3);
   for (const a of [30, 45, 60, 135, 225, 315]) for (const z of [-2, 1.5, 3.5]) { const p = [40 * Math.cos(a * PI / 180), 40 * Math.sin(a * PI / 180), z]; assert.ok(K.gap(new oc.BRepBuilderAPI_MakeVertex(K.pnt(p)).Vertex(), b.state.body.shape) < 1e-6, `at ${a} degrees and ${z}`); }
 });
+test('rounds and chamfers that do not go all at once', () => {
+  const side = (f, a, b) => ({ feature: f, face: 'side', at: [a, b] }), end = f => ({ feature: f, face: 'end' }), made = ops => { const K = new Kernel(oc), b = K.build({ features: toFeatures({ name: 'T', operations: ops }), parameters: [] }); return { K, b, errors: Object.values(b.errors), v: K.volume(b.state.body.shape, true) }; };
+  // Two thin walls on a plate. Their feet have a round of 0.5 on the long sides, and get one of 1.2 on the short ones: four groups of three edges. CATIA stores 3.350 mm³ more (Corpus, design 442).
+  const plate = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 7.4, profile: rect(-31, -13, 62, 26) }, wall = (n, x) => ({ kind: 'pad', name: n, plane: 'XY', from: 7.4, to: 51.4, profile: rect(x, -11.785, 2.45, 23.57) }), x = { B: -3.3175, C: 0.8675 }, feet = [], toes = [];
+  for (const n of ['B', 'C']) { const [l, r, y] = [x[n], x[n] + 2.45, 11.785]; feet.push([end('A'), side(n, [r, -y], [r, y])], [end('A'), side(n, [l, y], [l, -y])]); toes.push([end('A'), side(n, [l, -y], [r, -y])], [end('A'), side(n, [r, y], [l, y])]); }
+  const before = [plate, wall('B', x.B), wall('C', x.C), { kind: 'fillet', name: 'F', radius: 0.5, edges: feet }], a = made(before), b = made([...before, { kind: 'fillet', name: 'G', radius: 1.2, edges: toes }]); assert.deepEqual(b.errors, []); assert.ok(Math.abs(b.v - a.v - 3.350) < 1e-3, `${b.v - a.v}`);
+  assert.ok(b.b.state.body.names.every(n => !/joined|piece/.test(n)));
+  // A disc on a tube with a bore 0.4 beside its rim, and a chamfer of 0.5 (design 667, 20.798 less as stored).
+  const disc = [{ kind: 'shaft', name: 'S', axis: 'V', angles: [360, 0], plane: 'XY', profile: { points: [[16, 0], [16, 43], [14, 43], [14, 28], [10, 28], [10, 16], [14, 16], [14, 0]], edges: Array(8).fill(['line']) } }, { kind: 'pad', name: 'D', plane: 'ZX', from: 0, to: 5, profile: { circle: [0, 0, 21.5] }, inner: [{ circle: [0, 0, 16] }] }, { kind: 'pocket', name: 'P', plane: 'ZX', from: -50, to: 50, profile: { circle: [-2.315517525, 18.858376881, 2.1] } }];
+  const rim = { feature: 'D', face: 'side', circle: [0, 0, 21.5] }, c = made(disc), d = made([...disc, { kind: 'chamfer', name: 'C', length: 0.5, edges: [[end('D'), side('S', [16, 0], [16, 43])], [end('D'), rim], [rim, { feature: 'D', face: 'start', also: [side('S', [16, 0], [14, 0])] }]] }]); assert.deepEqual(d.errors, []); assert.ok(Math.abs(d.v - c.v + 20.798) < 0.03, `${d.v - c.v}`);
+});
+test('the ring of a rim is what the modeller makes of it', () => {
+  const A = { kind: 'pad', name: 'A', plane: 'XY', from: 0, to: 20, profile: rect(-30, -30, 60, 60) };
+  for (const more of [{ kind: 'pad', name: 'B', plane: 'XY', from: 20, to: 35, profile: { circle: [0, 0, 12] } }, { kind: 'pocket', name: 'B', plane: 'XY', from: 5, to: 20, profile: { circle: [0, 0, 9] } }]) {
+    const K = new Kernel(oc), b = K.build({ features: toFeatures({ name: 'T', operations: [A, more] }), parameters: [] }).state.body, t = K.topology(b), rims = t.edgeInfo.map((e, i) => i).filter(i => t.edgeInfo[i].full); assert.equal(rims.length, 2);
+    for (const k of rims) for (const round of [true, false]) { const op = round ? new oc.BRepFilletAPI_MakeFillet(b.shape, oc.ChFi3d_FilletShape.ChFi3d_Rational) : new oc.BRepFilletAPI_MakeChamfer(b.shape), flat = t.sides[k].find(i => t.faceInfo[i].kind === 'plane'); if (round) op.Add(2, t.edges[k]); else op.Add(2, 3, t.edges[k], t.faces[flat]); op.Build(); const m = K.rim(b, k, 2, round ? 2 : 3, round, 'x'); assert.ok(m); assert.ok(Math.abs(K.volume(m.shape, true) - K.volume(op.Shape(), true)) < 1e-4); }
+  }
+});

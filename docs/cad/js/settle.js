@@ -89,7 +89,7 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
     // A PartBody that holds an imported solid alone can stand unseen beside the body that is shown. Its own faces built it, so there is
     // nothing about it that the shown solid could decide.
     const main = p.operations.slice(0, Math.max(0, p.operations.findIndex(o => o.kind === 'body'))), other = by === 'solid' && bodies === 1 && all.length === 2 && one?.[0] === 'main' && main.length && main.every(o => o.kind === 'solid') && !p.operations.some(o => o.body && !o.into) ? all.find(([id]) => id !== 'main')[1].shape : null;
-    return { plan: p, features, shape, other, errors, ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
+    return { plan: p, features, shape, other, errors, mixed: features.filter(f => state.seen[f.id]?.mixed).map(f => f.name), ...(upto < features.length ? { upto } : {}), count: Object.keys(errors).length }; };
     const { other, ...r } = shown(plain); if (by && r.shape && !r.count) { if (right(r.shape)) return { ...r, right: true }; if (other && right(other)) return { ...r, shape: other, right: true }; }
     if (!plain.some(runs)) return r;
     let q = r; const turned = ahead(K, plain, upto); if (turned) { q = plainly(shown(turned)); if (by && q.shape && !q.count && right(q.shape)) return { ...q, right: true }; }
@@ -107,5 +107,6 @@ export function settle(K, plan, solid, loose = p => p, bodies = 1, mesh = null) 
   }
   // Without a name only the place was left to find a face by, and the solid does not bear it out.
   const blind = by ? plan.operations.filter(op => !op.off && [...(op.edges || []), ...(op.faces ? op.faces.map(t => [t]) : [])].some(e => !e.length || e.some(t => !t.feature))).map(op => `${op.name}: a face or edge it works on has no name that is known here`) : [];
-  return { ...first, same: false, by, judged, tried: ways.length, doubts: [...doubts, ...blind] };
+  const corners = by ? (first.mixed || []).map(n => `${n}: hollow and outer edges meet in its corners, and no record shows how CATIA rounds them`) : [];
+  return { ...first, same: false, by, judged, tried: ways.length, doubts: [...doubts, ...blind, ...corners] };
 }
