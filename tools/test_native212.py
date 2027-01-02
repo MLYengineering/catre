@@ -455,6 +455,21 @@ class Edges(unittest.TestCase):
             with self.assertRaisesRegex(studio.Refused, why):
                 studio.write(plan([BLOCK, slot, dict(both, pieces=pieces)]))
 
+    def test_equal_legs_without_a_reference_face_keep_both_lengths(self):
+        # H-258. At 135 degrees the default 45 degree cut cannot meet the other face.
+        top = cap('Pad.1')
+        edge = [CORNER[0], top]
+        first = dict(kind='chamfer', name='F', length=6, edges=[edge])
+        second = dict(kind='chamfer', name='G', length=2, edges=[[dict(feature='F', between=edge), top]])
+        for sizes, mode in ((dict(length2=2), 0), (dict(angle=45), 1)):
+            raw, _ = studio.write(plan([BLOCK, first, dict(second, **sizes)]), 'specification')
+            rows = native212.Rows(raw)
+            ribbon, = rows.link(rows.find('G'), 'RibbonList')
+            self.assertEqual(rows.field(ribbon, 'Mode')['value'], mode)
+            self.assertEqual(studio.read(raw)[0]['operations'][-1].get('length2'), sizes.get('length2'))
+        with self.assertRaisesRegex(studio.Refused, 'on which face'):
+            studio.write(plan([BLOCK, first, dict(second, length2=3)]))
+
     def test_beside_a_round_or_a_chamfer_the_other_face_keeps_its_side(self):
         # 128 of 128 picks in R21. And the new face names its two in the order of the first pick, turned round from one Chamfer to the next (Codex).
         for first, second in (('chamfer', 'fillet'), ('chamfer', 'chamfer'), ('fillet', 'chamfer'), ('fillet', 'fillet')):

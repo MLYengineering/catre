@@ -1,0 +1,118 @@
+{
+  "route": "specification",
+  "units": "mm³",
+  "trials": [
+    {
+      "against": "top",
+      "sideNumbers": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "initialModeFields": [
+        [
+          8617,
+          8625
+        ],
+        [
+          8617,
+          8625
+        ]
+      ],
+      "editedModeFields": [
+        [
+          8617,
+          8625
+        ],
+        [
+          8617,
+          8625
+        ]
+      ],
+      "picks": [
+        [
+          "F(side,top)",
+          "G(F(side,top),top)"
+        ],
+        [
+          "G(F(side,top),top)",
+          "top"
+        ]
+      ],
+      "initialCuts": [
+        0.153769592,
+        0.153769592
+      ],
+      "reopenedCuts": [
+        0.153769592,
+        0.153769592
+      ],
+      "volumes": [
+        46834.993416666,
+        45484.993416666
+      ],
+      "nonAdjacentPickRejected": true
+    },
+    {
+      "against": "side",
+      "sideNumbers": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "initialModeFields": [
+        [
+          8617,
+          8625
+        ],
+        [
+          8617,
+          8625
+        ]
+      ],
+      "editedModeFields": [
+        [
+          8617,
+          8625
+        ],
+        [
+          8617,
+          8625
+        ]
+      ],
+      "picks": [
+        [
+          "G(side,F(side,top))",
+          "F(side,top)"
+        ],
+        [
+          "side",
+          "G(side,F(side,top))"
+        ]
+      ],
+      "initialCuts": [
+        0.153769592,
+        0.153769592
+      ],
+      "reopenedCuts": [
+        0.153769592,
+        0.153769592
+      ],
+      "volumes": [
+        46834.993416666,
+        45484.993416666
+      ],
+      "nonAdjacentPickRejected": true
+    }
+  ]
+}

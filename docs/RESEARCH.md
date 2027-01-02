@@ -4,6 +4,8 @@
 
 Each ID records a question. A positive count applies only to the cited sample. Several stages reuse the same documents and revisions. Do not add their counts to estimate a success rate. **Candidate** means a pattern worth testing. **Open** means the evidence is insufficient. **Negative** identifies a failed prediction or a test that cannot distinguish alternatives.
 
+[H-258](../formats/h258.md) · Two chamfers and a fillet. The selected edge followed a 6 → 9 mm edit in four generated plans even though the sketch element number changed. A wrong pick had equal volume. The direct writer now retains equal legs without an explicit side.
+
 ## January 2027 reading guide
 
 [Page with pinned branch results](https://mlyengineering.github.io/catre/catpart-research.html#branches) · [Reader and CAD exchange tasks](REFERENCES.md#collaboration-questions)

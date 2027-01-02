@@ -348,7 +348,8 @@ def _native(op, name, before, called):
         angle = None if op.get('angle') is None else _number(op['angle'], f'{name}, angle', 0.1, 89.9)
         even = (two is None or abs(two-new['length']) < 1e-9) and (angle is None or abs(angle-45) < 1e-9)
         if even and not op.get('first'):
-            return new
+            # Equal legs meet at half the turn. Only on a square edge is that 45 degrees.
+            return dict(new, length2=two) if two is not None else new
         # Of an uneven one each edge says on which of its two faces the first length lies (H-199).
         first = op.get('first')
         demand(all(len(e) == 2 for e in edges), f'{name}: for all edges of one face no five public parts show where the first length lies. Name the edges')
@@ -2083,6 +2084,8 @@ def agrees(plan, other):
                 elif k == 'pieces':
                     p, q = a.get(k) or [], b.get(k) or []
                     same = len(p) == len(q) and all((u is None) == (v is None) and (u is None or all(_faces(x) == _faces(y) for x, y in zip(u, v))) for u, v in zip(p, q))
+                elif k == 'first' and k not in a and 'length2' in a and abs(a['length2']-a['length']) < 1e-9:
+                    same = True                     # the file gives equal legs a default side
                 elif k == 'first' and (k in a) != (k in b) and not {'length2', 'angle'} & (set(a) | set(b)):
                     same = True                     # an even chamfer says it only where its two faces do not stand square
                 elif k in ('face', 'limit'):
